@@ -1,0 +1,21 @@
+{
+  "name": "yt-full-size",
+  "version": "0.1.0",
+  "description": "A Chrome extension that maximizes YouTube watch-page video size inside the browser window.",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zeel01/yt-full-size.git"
+  },
+  "main": "src/content/youtube-full-size.js",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "bundle": "node scripts/build.mjs --zip",
+    "clean": "node scripts/build.mjs --clean",
+    "validate": "node scripts/validate.mjs"
+  },
+  "author": "Josh Olsen",
+  "license": "MIT",
+  "devDependencies": {}
+}

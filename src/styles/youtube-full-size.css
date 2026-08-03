@@ -1,0 +1,110 @@
+:root.ytfs-ready {
+  --ytfs-masthead-hidden-opacity: 0;
+  --ytfs-masthead-hidden-transform: none;
+  --ytfs-masthead-reveal-delay: 240ms;
+  --ytfs-masthead-transition: 140ms ease;
+}
+
+:root.ytfs-watch-page,
+:root:has(ytd-watch-flexy[video-id]),
+:root.ytfs-watch-page body {
+  scroll-padding-top: 0 !important;
+}
+
+:root.ytfs-watch-page ytd-masthead,
+:root:has(ytd-watch-flexy[video-id]) ytd-masthead {
+  opacity: var(--ytfs-masthead-hidden-opacity) !important;
+  position: fixed !important;
+  top: 0 !important;
+  transform: var(--ytfs-masthead-hidden-transform) !important;
+  transition:
+    transform var(--ytfs-masthead-transition),
+    opacity var(--ytfs-masthead-transition) !important;
+  transition-delay: 0ms !important;
+  z-index: 2147483647 !important;
+}
+
+:root.ytfs-watch-page ytd-masthead:hover,
+:root.ytfs-watch-page ytd-masthead:focus,
+:root.ytfs-watch-page ytd-masthead:focus-within,
+:root:has(ytd-watch-flexy[video-id]) ytd-masthead:hover,
+:root:has(ytd-watch-flexy[video-id]) ytd-masthead:focus,
+:root:has(ytd-watch-flexy[video-id]) ytd-masthead:focus-within {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+  transition-delay: var(--ytfs-masthead-reveal-delay) !important;
+}
+
+:root.ytfs-watch-page ytd-page-manager,
+:root.ytfs-watch-page #page-manager,
+:root.ytfs-watch-page ytd-watch-flexy,
+:root:has(ytd-watch-flexy[video-id]) ytd-page-manager,
+:root:has(ytd-watch-flexy[video-id]) #page-manager,
+:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+:root.ytfs-watch-page ytd-watch-flexy,
+:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy {
+  --ytd-watch-flexy-masthead-height: 0px !important;
+  --ytd-watch-flexy-chat-max-height: 100vh !important;
+  --ytd-watch-flexy-panel-max-height: 100vh !important;
+}
+
+:root.ytfs-watch-page ytd-watch-flexy #player-theater-container,
+:root.ytfs-watch-page ytd-watch-flexy #player-container-outer,
+:root.ytfs-watch-page ytd-watch-flexy #player-full-bleed-container,
+:root.ytfs-watch-page ytd-watch-flexy #player-container,
+:root.ytfs-watch-page ytd-watch-flexy #full-bleed-container,
+:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #player-theater-container,
+:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #player-container-outer,
+:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #player-full-bleed-container,
+:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #player-container,
+:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #full-bleed-container {
+  height: 100vh !important;
+  max-height: 100vh !important;
+  min-height: 100vh !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+:root.ytfs-watch-page ytd-watch-flexy #player-container,
+:root.ytfs-watch-page ytd-watch-flexy #player-container-inner,
+:root.ytfs-watch-page ytd-watch-flexy #player,
+:root.ytfs-watch-page ytd-watch-flexy ytd-player,
+:root.ytfs-watch-page ytd-watch-flexy ytd-player #container,
+:root.ytfs-watch-page ytd-watch-flexy #movie_player,
+:root.ytfs-watch-page ytd-watch-flexy .html5-video-player,
+:root.ytfs-watch-page ytd-watch-flexy .html5-video-container,
+:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #player-container,
+:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #player-container-inner,
+:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #player,
+:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy ytd-player,
+:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy ytd-player #container,
+:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #movie_player,
+:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy .html5-video-player,
+:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy .html5-video-container {
+  height: 100% !important;
+  max-height: 100vh !important;
+}
+
+:root.ytfs-watch-page ytd-watch-flexy video.video-stream.html5-main-video,
+:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy video.video-stream.html5-main-video {
+  height: 100% !important;
+  left: 0 !important;
+  max-height: 100vh !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  top: 0 !important;
+  width: 100% !important;
+}
+
+:root.ytfs-watch-page ytd-watch-flexy #columns,
+:root.ytfs-watch-page ytd-watch-flexy #primary,
+:root.ytfs-watch-page ytd-watch-flexy #primary-inner,
+:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #columns,
+:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #primary,
+:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #primary-inner {
+  padding-top: 0 !important;
+}
