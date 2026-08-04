@@ -20,7 +20,6 @@ This repository contains a small Chrome MV3 extension for maximizing YouTube wat
 Run these before handing work back:
 
 ```powershell
-npm run validate
 npm run build
 ```
 

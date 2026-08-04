@@ -13,7 +13,6 @@ A small Chrome extension that makes YouTube watch-page video players fill the br
 ## Development
 
 ```powershell
-npm run validate
 npm run build
 ```
 

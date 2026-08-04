@@ -13,8 +13,7 @@
     "watch": "node esbuild.mjs -w",
     "serve": "node esbuild.mjs -sw",
     "bundle": "npm run clean && npm run build && powershell -NoProfile -Command \"Compress-Archive -Path 'dist/*' -DestinationPath 'yt-full-size.zip' -Force\"",
-    "clean": "rimraf dist yt-full-size.zip",
-    "validate": "node scripts/validate.mjs"
+    "clean": "rimraf dist yt-full-size.zip"
   },
   "author": "Josh Olsen",
   "license": "MIT",

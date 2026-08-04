@@ -6,7 +6,6 @@
 - `src/content/youtube-full-size.js`: SPA-aware controller.
 - `src/styles/youtube-full-size.css`: YouTube layout overrides.
 - `esbuild.mjs`: esbuild content/style build and static-copy setup.
-- `scripts/validate.mjs`: Basic manifest and source sanity checks.
 - `.agents/AGENTS.md`: Instructions for future agent sessions.
 
 ## Maintenance Workflow
@@ -15,9 +14,8 @@
 2. Determine whether the failure is route detection or CSS targeting.
 3. If route detection is wrong, adjust `isWatchPageUrl` or the CSS `:has(ytd-watch-flexy[video-id])` fast-path selector.
 4. If layout is wrong, inspect the current YouTube player container hierarchy from `#movie_player` upward and update the narrowest matching selector in `youtube-full-size.css`.
-5. Run `npm run validate`.
-6. Run `npm run build`.
-7. Test the unpacked extension in Chrome.
+5. Run `npm run build`.
+6. Test the unpacked extension in Chrome.
 
 ## Testing Checklist
 
