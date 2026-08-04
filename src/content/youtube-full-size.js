@@ -1,7 +1,8 @@
 const WATCH_CLASS_NAME = "ytfs-watch-page";
 const READY_CLASS_NAME = "ytfs-ready";
 const THEATER_ATTRIBUTE_NAME = "data-ytfs-managed-theater";
-const TOP_SNAP_TOLERANCE_PX = 4;
+const SNAP_TOLERANCE_PX = 4;
+const SNAP_COOLDOWN_MS = 360;
 const ROUTE_EVENTS = [
   "yt-navigate-start",
   "yt-navigate-finish",
@@ -50,6 +51,7 @@ class YouTubeFullSizeController {
     this.boundScheduleUpdate = () => this.scheduleUpdate();
     this.boundHandleWheel = (event) => this.handleWheel(event);
     this.autoScrolledVideoId = "";
+    this.snapCooldownUntil = 0;
   }
 
   /**
@@ -157,6 +159,7 @@ class YouTubeFullSizeController {
     }
 
     this.autoScrolledVideoId = "";
+    this.snapCooldownUntil = 0;
     this.removeWatchPageHints();
   }
 
@@ -195,17 +198,13 @@ class YouTubeFullSizeController {
   }
 
   /**
-   * Handles one wheel step from the masthead snap point to the player snap point.
+   * Handles wheel steps that should catch at the player snap point.
    *
    * @param {WheelEvent} event The wheel event.
    * @returns {void}
    */
   handleWheel(event) {
-    if (!this.root.classList.contains(WATCH_CLASS_NAME) || event.defaultPrevented || event.deltaY <= 0 || event.ctrlKey) {
-      return;
-    }
-
-    if (this.window.scrollY > TOP_SNAP_TOLERANCE_PX) {
+    if (!this.root.classList.contains(WATCH_CLASS_NAME) || event.defaultPrevented || event.deltaY === 0 || event.ctrlKey) {
       return;
     }
 
@@ -215,8 +214,44 @@ class YouTubeFullSizeController {
       return;
     }
 
+    if (this.isSnapCoolingDown()) {
+      event.preventDefault();
+      return;
+    }
+
+    if (!this.shouldCatchWheel(event, playerContainer)) {
+      return;
+    }
+
     event.preventDefault();
-    this.scrollElementToTop(playerContainer);
+    this.snapToPlayer(playerContainer);
+  }
+
+  /**
+   * Determines whether a wheel event should catch at the player snap point.
+   *
+   * @param {WheelEvent} event The wheel event.
+   * @param {Element} playerContainer The player snap target.
+   * @returns {boolean} True when the wheel event should snap to the player.
+   */
+  shouldCatchWheel(event, playerContainer) {
+    if (event.deltaY > 0) {
+      return this.window.scrollY <= SNAP_TOLERANCE_PX;
+    }
+
+    const playerTop = playerContainer.getBoundingClientRect().top;
+    const nextPlayerTop = playerTop - event.deltaY;
+
+    return playerTop < -SNAP_TOLERANCE_PX && nextPlayerTop >= -SNAP_TOLERANCE_PX;
+  }
+
+  /**
+   * Determines whether recent snap handling should temporarily absorb wheel events.
+   *
+   * @returns {boolean} True when wheel events should be ignored.
+   */
+  isSnapCoolingDown() {
+    return this.window.performance.now() < this.snapCooldownUntil;
   }
 
   /**
@@ -263,6 +298,17 @@ class YouTubeFullSizeController {
       block: "start",
       behavior: "instant"
     });
+  }
+
+  /**
+   * Scrolls to the player and starts the wheel cooldown.
+   *
+   * @param {Element} playerContainer The player snap target.
+   * @returns {void}
+   */
+  snapToPlayer(playerContainer) {
+    this.scrollElementToTop(playerContainer);
+    this.snapCooldownUntil = this.window.performance.now() + SNAP_COOLDOWN_MS;
   }
 }
 

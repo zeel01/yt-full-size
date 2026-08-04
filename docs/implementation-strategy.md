@@ -23,7 +23,8 @@
 - Watch page: player height tracks the browser window height.
 - Watch page: masthead remains visible.
 - Watch page: initial navigation automatically scrolls to the player once.
-- Watch page: scrolling up exposes the masthead, and the first downward wheel step snaps back to the player without trapping later scrolls into comments.
+- Watch page: scrolling up from below catches at the player before exposing the masthead.
+- Watch page: duplicate wheel events immediately after catching are absorbed briefly, but sustained scrolling after the cooldown can move past the player.
 - Watch page: scrolling below the player still reaches comments and related content.
 - Home page: no full-size player styles apply.
 - Search page: no full-size player styles apply.
