@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="YT Full Size icon">
-  <rect width="128" height="128" rx="22" fill="#111111"/>
-  <path d="M22 30h84v68H22z" fill="#ffffff"/>
-  <path d="M56 45l34 19-34 19z" fill="#ff0033"/>
+  <rect width="128" height="128" rx="16" fill="#111111"/>
+  <path d="M8 16h112v96H8z" fill="#ffffff"/>
+  <path d="M52 38l48 26-48 26z" fill="#ff0033"/>
 </svg>
