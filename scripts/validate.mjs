@@ -20,7 +20,7 @@ async function main() {
  * @returns {Promise<void>} A promise that resolves when the manifest is valid.
  */
 async function validateManifest() {
-  const manifest = JSON.parse(await readText("manifest.json"));
+  const manifest = JSON.parse(await readText("src/manifest.json"));
 
   assert(manifest.manifest_version === 3, "manifest_version must be 3");
   assert(manifest.name === "YT Full Size", "manifest name changed unexpectedly");

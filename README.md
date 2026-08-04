@@ -17,7 +17,7 @@ npm run validate
 npm run build
 ```
 
-Load the unpacked extension from the repository root during development, or from `dist` after running `npm run build`.
+Load the unpacked extension from `dist` after running `npm run build`.
 
 ## Packaging
 

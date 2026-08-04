@@ -12,6 +12,7 @@ This repository contains a small Chrome MV3 extension for maximizing YouTube wat
 - Add JSDoc comments to every function, method, and class.
 - Do not broaden YouTube CSS selectors without confirming the affected route and DOM structure.
 - Do not add popup, options, background service worker, or permissions unless the task explicitly needs them.
+- Keep the build setup aligned with `C:\Users\zeel\Documents\calculator-extension`: `esbuild.mjs`, `buildUtils.js`, `src/manifest.json`, and `src/resources`.
 - Preserve MIT license metadata and copyright: `Copyright 2026 Josh Olsen`.
 
 ## Validation

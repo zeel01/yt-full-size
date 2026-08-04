@@ -4,10 +4,10 @@
   "version": "0.1.0",
   "description": "Maximizes YouTube watch-page video size without entering fullscreen.",
   "icons": {
-    "16": "icons/icon-16.svg",
-    "32": "icons/icon-32.svg",
-    "48": "icons/icon-48.svg",
-    "128": "icons/icon-128.svg"
+    "16": "resources/icons/icon-16.svg",
+    "32": "resources/icons/icon-32.svg",
+    "48": "resources/icons/icon-48.svg",
+    "128": "resources/icons/icon-128.svg"
   },
   "content_scripts": [
     {
@@ -16,10 +16,10 @@
         "https://youtube.com/*"
       ],
       "css": [
-        "src/styles/youtube-full-size.css"
+        "styles/youtube-full-size.css"
       ],
       "js": [
-        "src/content/youtube-full-size.js"
+        "content/youtube-full-size.js"
       ],
       "run_at": "document_start"
     }

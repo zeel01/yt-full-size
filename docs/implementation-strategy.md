@@ -2,10 +2,10 @@
 
 ## File Layout
 
-- `manifest.json`: MV3 manifest and YouTube content script declaration.
+- `src/manifest.json`: MV3 manifest and YouTube content script declaration.
 - `src/content/youtube-full-size.js`: SPA-aware controller.
 - `src/styles/youtube-full-size.css`: YouTube layout overrides.
-- `scripts/build.mjs`: Dependency-free copy and zip build helper.
+- `esbuild.mjs`: esbuild content/style build and static-copy setup.
 - `scripts/validate.mjs`: Basic manifest and source sanity checks.
 - `.agents/AGENTS.md`: Instructions for future agent sessions.
 
@@ -35,4 +35,4 @@
 
 ## Build Strategy
 
-The build script copies source files into `dist` without bundling. This keeps Chrome's loaded files easy to map back to source during debugging. `npm run bundle` also creates `yt-full-size.zip` using PowerShell's built-in archive support when available.
+The esbuild script bundles content JavaScript and CSS into `dist`, then copies `src/manifest.json`, `src/resources`, `README.md`, and `LICENSE`. `npm run bundle` creates `yt-full-size.zip` from `dist`.
