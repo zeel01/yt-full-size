@@ -12,18 +12,14 @@
     "build": "node esbuild.mjs",
     "watch": "node esbuild.mjs -w",
     "serve": "node esbuild.mjs -sw",
-    "bundle": "npm run clean && npm run build && powershell -NoProfile -Command \"Compress-Archive -Path 'dist/*' -DestinationPath 'yt-full-size.zip' -Force\"",
+    "bundle": "npm run clean && npm run build -- --production && powershell -NoProfile -Command \"Compress-Archive -Path 'dist/*' -DestinationPath 'yt-full-size.zip' -Force\"",
     "clean": "rimraf dist yt-full-size.zip"
   },
   "author": "Josh Olsen",
   "license": "MIT",
   "devDependencies": {
-    "dotenv-esbuild": "^1.1.0",
     "esbuild": "^0.25.5",
     "esbuild-copy-static-files": "^0.1.0",
-    "esbuild-plugin-import-glob": "^0.1.1",
-    "esbuild-plugin-lit-css": "^4.0.0",
-    "esbuild-plugins-node-modules-polyfill": "^1.7.1",
     "rimraf": "^6.0.1",
     "sharp": "^0.35.3"
   }

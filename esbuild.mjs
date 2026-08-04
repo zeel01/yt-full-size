@@ -1,13 +1,7 @@
 import * as esbuild from "esbuild";
-import { nodeModulesPolyfillPlugin } from "esbuild-plugins-node-modules-polyfill";
 import copyStaticFiles from "esbuild-copy-static-files";
 import { parseArgs } from "util";
 import { hooks, rasterizeIcons } from "./buildUtils.js";
-import Dotenv from "dotenv-esbuild";
-import { litCssPlugin } from "esbuild-plugin-lit-css";
-
-import ImportGlobPlugin from "esbuild-plugin-import-glob";
-const ImportGlob = ImportGlobPlugin.default;
 const ICON_SOURCE = "src/resources/icons/icon.svg";
 const ICON_SIZES = [16, 32, 48, 128];
 
@@ -48,7 +42,7 @@ const content = await esbuild.context({
 	bundle: true,
 	outdir: "dist/content",
 	minify: args.production,
-	sourcemap: args.dev,
+	sourcemap: args.dev && !args.production,
 	platform: "browser",
 	target: ["chrome126"],
 	loader: {
@@ -65,12 +59,6 @@ const content = await esbuild.context({
 		hooks({
 			start: () => console.time("Content build completed in"),
 			end: () => console.timeEnd("Content build completed in")
-		}),
-		ImportGlob(),
-		nodeModulesPolyfillPlugin({
-			globals: {
-				process: true
-			}
 		}),
 		copyStaticFiles({
 			src: "src/resources",
@@ -101,9 +89,7 @@ const content = await esbuild.context({
 			source: ICON_SOURCE,
 			sizes: ICON_SIZES,
 			outputPattern: (size) => `dist/resources/icons/icon-${size}.png`
-		}),
-		new Dotenv(),
-		litCssPlugin()
+		})
 	]
 });
 
@@ -113,7 +99,7 @@ const styles = await esbuild.context({
 	],
 	outdir: "dist/styles",
 	minify: args.production,
-	sourcemap: args.dev,
+	sourcemap: args.dev && !args.production,
 	bundle: true,
 	loader: {
 		".woff": "copy",
@@ -129,8 +115,7 @@ const styles = await esbuild.context({
 		hooks({
 			start: () => console.time("Styles build completed in"),
 			end: () => console.timeEnd("Styles build completed in")
-		}),
-		ImportGlob()
+		})
 	]
 });
 

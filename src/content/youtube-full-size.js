@@ -4,6 +4,27 @@ const THEATER_ATTRIBUTE_NAME = "data-ytfs-managed-theater";
 const SNAP_TOLERANCE_PX = 4;
 const SNAP_COOLDOWN_MS = 360;
 const PLAYER_HEIGHT_PROPERTY = "--ytfs-player-height";
+const RELEVANT_MUTATION_SELECTOR = [
+  "ytd-app",
+  "ytd-masthead",
+  "ytd-page-manager",
+  "ytd-watch-flexy",
+  "ytd-player",
+  "video.video-stream.html5-main-video",
+  "#masthead-container",
+  "#full-bleed-container",
+  "#player-full-bleed-container",
+  "#player-container",
+  "#movie_player",
+  "#error-screen",
+  ".ytp-error",
+  "yt-player-error-message-renderer"
+].join(", ");
+const WATCH_ERROR_SELECTOR = [
+  "ytd-watch-flexy #error-screen",
+  "ytd-watch-flexy .ytp-error",
+  "ytd-watch-flexy yt-player-error-message-renderer"
+].join(", ");
 const ROUTE_EVENTS = [
   "yt-navigate-start",
   "yt-navigate-finish",
@@ -49,9 +70,7 @@ class YouTubeFullSizeController {
     this.autoAlignHandle = 0;
     this.postAutoAlignHandle = 0;
     this.postAutoAlignGuardActive = false;
-    this.observer = new MutationObserver(() => this.handleDocumentMutation());
-    this.originalPushState = windowRef.history.pushState;
-    this.originalReplaceState = windowRef.history.replaceState;
+    this.observer = new MutationObserver((mutationRecords) => this.handleDocumentMutation(mutationRecords));
     this.boundHandleRouteEvent = (event) => this.handleRouteEvent(event);
     this.boundHandleWheel = (event) => this.handleWheel(event);
     this.boundHandleScroll = () => this.handleScroll();
@@ -70,7 +89,6 @@ class YouTubeFullSizeController {
    * @returns {void}
    */
   start() {
-    this.patchHistory();
     this.bindRouteEvents();
     this.bindScrollEvents();
     this.bindResizeEvents();
@@ -120,7 +138,9 @@ class YouTubeFullSizeController {
    * @returns {void}
    */
   observeDocument() {
-    this.observer.observe(this.document, {
+    this.observer.observe(this.root, {
+      attributes: true,
+      attributeFilter: ["video-id"],
       childList: true,
       subtree: true
     });
@@ -129,46 +149,56 @@ class YouTubeFullSizeController {
   /**
    * Handles document mutations that may move the player during SPA navigation.
    *
+   * @param {MutationRecord[]} mutationRecords The DOM mutation records.
    * @returns {void}
    */
-  handleDocumentMutation() {
+  handleDocumentMutation(mutationRecords) {
+    if (!this.hasRelevantMutation(mutationRecords)) {
+      return;
+    }
+
     this.scheduleUpdate();
     this.scheduleAutoAlignCheck();
+  }
+
+  /**
+   * Determines whether mutation records touch YouTube route or player nodes.
+   *
+   * @param {MutationRecord[]} mutationRecords The DOM mutation records.
+   * @returns {boolean} True when the records may affect route or player layout.
+   */
+  hasRelevantMutation(mutationRecords) {
+    return mutationRecords.some((mutationRecord) => {
+      if (mutationRecord.type === "attributes") {
+        return this.isRelevantMutationNode(mutationRecord.target);
+      }
+
+      return [...mutationRecord.addedNodes, ...mutationRecord.removedNodes].some((node) => this.isRelevantMutationNode(node));
+    });
+  }
+
+  /**
+   * Determines whether a mutation node can affect YouTube route or player layout.
+   *
+   * @param {Node} node The mutation node to inspect.
+   * @returns {boolean} True when the node is relevant.
+   */
+  isRelevantMutationNode(node) {
+    if (!(node instanceof Element)) {
+      return false;
+    }
+
+    return node.matches(RELEVANT_MUTATION_SELECTOR) || node.querySelector(RELEVANT_MUTATION_SELECTOR) != null;
   }
 
   /**
    * Handles YouTube route lifecycle events.
    *
-   * @param {Event} event The route event.
    * @returns {void}
    */
   handleRouteEvent() {
     this.scheduleUpdate();
     this.scheduleAutoAlignCheck();
-  }
-
-  /**
-   * Wraps History API methods because YouTube navigation can avoid popstate.
-   *
-   * @returns {void}
-   */
-  patchHistory() {
-    this.window.history.pushState = this.createHistoryPatch(this.originalPushState);
-    this.window.history.replaceState = this.createHistoryPatch(this.originalReplaceState);
-  }
-
-  /**
-   * Creates a History API wrapper that schedules a page-state refresh.
-   *
-   * @param {Function} originalMethod The native history method.
-   * @returns {Function} The wrapped method.
-   */
-  createHistoryPatch(originalMethod) {
-    return (...args) => {
-      const result = originalMethod.apply(this.window.history, args);
-      this.scheduleUpdate();
-      return result;
-    };
   }
 
   /**
@@ -609,6 +639,11 @@ class YouTubeFullSizeController {
 
     if (this.isAutoAlignReadyToFinish()) {
       this.stopAutoAligning();
+      return;
+    }
+
+    if (this.shouldFailOpenAutoAlign()) {
+      this.stopAutoAligning();
     }
   }
 
@@ -629,6 +664,48 @@ class YouTubeFullSizeController {
     }
 
     return this.isPlayerAligned() && this.getVideoAspectRatio() != null && this.getMastheadHeight() != null;
+  }
+
+  /**
+   * Determines whether temporary alignment should end without full media readiness.
+   *
+   * @returns {boolean} True when the watch route committed but no playable media is available.
+   */
+  shouldFailOpenAutoAlign() {
+    const videoId = this.getCurrentVideoId();
+
+    if (videoId === "" || videoId !== this.autoAligningVideoId || this.getMastheadHeight() == null) {
+      return false;
+    }
+
+    return this.hasWatchErrorState();
+  }
+
+  /**
+   * Determines whether YouTube is showing a watch-page playback error.
+   *
+   * @returns {boolean} True when a rendered watch-page error surface is present.
+   */
+  hasWatchErrorState() {
+    return [...this.document.querySelectorAll(WATCH_ERROR_SELECTOR)].some((element) => this.isElementVisible(element));
+  }
+
+  /**
+   * Determines whether an element is rendered in the current layout.
+   *
+   * @param {Element} element The element to inspect.
+   * @returns {boolean} True when the element has a visible rendered box.
+   */
+  isElementVisible(element) {
+    const style = this.window.getComputedStyle(element);
+
+    if (style.display === "none" || style.visibility === "hidden" || style.opacity === "0") {
+      return false;
+    }
+
+    const rect = element.getBoundingClientRect();
+
+    return rect.width > 0 && rect.height > 0;
   }
 
   /**

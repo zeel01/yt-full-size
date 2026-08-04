@@ -14,6 +14,7 @@ This repository contains a small Chrome MV3 extension for maximizing YouTube wat
 - Do not use CSS `:has(ytd-watch-flexy[video-id])` or similar DOM-presence selectors as global activation gates. YouTube can leave stale watch DOM mounted on home/search routes.
 - Do not add hard-coded YouTube UI dimensions for masthead or player correction. Measure rendered elements and derive tolerances from those measurements.
 - Do not add delayed timers for YouTube route settling. Use route events, `MutationObserver`, media events, and `requestAnimationFrame`.
+- Do not monkey-patch page `history.pushState` / `history.replaceState` from the isolated content-script world. Use YouTube route events, `popstate`, relevant DOM mutations, and live URL reads.
 - Do not add popup, options, background service worker, or permissions unless the task explicitly needs them.
 - Keep the build setup aligned with `C:\Users\zeel\Documents\calculator-extension`: `esbuild.mjs`, `buildUtils.js`, `src/manifest.json`, and `src/resources`.
 - Preserve MIT license metadata and copyright: `Copyright 2026 Josh Olsen`.
@@ -25,6 +26,8 @@ This repository contains a small Chrome MV3 extension for maximizing YouTube wat
 - The controller marks `ytd-watch-flexy` with `data-ytfs-managed-theater` only when it adds the `theater` attribute itself; remove only that managed attribute on cleanup.
 - Player height is controlled by `--ytfs-player-height`. CSS initializes it to `100vh`; JavaScript replaces it with an aspect-ratio-based height once video metadata is available.
 - Automatic alignment should finish only after URL video id, `ytd-watch-flexy[video-id]`, video metadata, measured masthead height, and player top alignment agree.
+- Automatic alignment should fail open on watch-page playback error surfaces so the masthead is not kept out of flow indefinitely.
+- The mutation observer is intentionally filtered to route/player/masthead/error nodes. Do not broaden it back to unconditional whole-document update scheduling.
 
 ## Validation
 
@@ -56,6 +59,7 @@ When YouTube layout breaks, classify it first:
 - Route detection problem: `ytfs-watch-page` is wrong.
 - Selector problem: class state is correct but player or masthead layout does not respond.
 - Readiness problem: auto-align finishes before URL, `ytd-watch-flexy[video-id]`, media metadata, masthead measurement, and player alignment agree.
+- Error-page problem: auto-align does not fail open when YouTube shows an unavailable/private/deleted video surface.
 - Scroll restoration problem: YouTube moves the page after alignment; inspect whether the one-frame post-align guard still catches it.
 - YouTube experiment problem: structure differs for the current account/session.
 

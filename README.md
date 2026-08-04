@@ -36,9 +36,9 @@ The controller owns route activation. CSS applies global layout rules only when 
 Watch-page alignment has two phases:
 
 1. When a watch URL is detected, the controller adds `ytfs-auto-aligning`, temporarily moves the masthead out of flow, and scrolls the player snap target to the viewport top.
-2. The controller removes `ytfs-auto-aligning` only after the URL video id, `ytd-watch-flexy[video-id]`, video metadata, measured masthead height, and player alignment all agree.
+2. The controller removes `ytfs-auto-aligning` after the URL video id, `ytd-watch-flexy[video-id]`, video metadata, measured masthead height, and player alignment all agree.
 
-After restoring the masthead to normal flow, a one-frame `requestAnimationFrame` guard catches late YouTube scroll restoration. The extension intentionally avoids delayed route-settling timers.
+If YouTube renders a visible watch-page error surface instead of playable media, the controller fails open by removing `ytfs-auto-aligning` once the route and masthead are measurable. After restoring the masthead to normal flow, a one-frame `requestAnimationFrame` guard catches late YouTube scroll restoration. The extension intentionally avoids delayed route-settling timers.
 
 ## Development
 
@@ -69,6 +69,8 @@ npm run bundle
 ```
 
 The bundle command writes `yt-full-size.zip` with the extension files at the archive root.
+
+`npm run bundle` uses a production build, so bundled output is minified and source maps are omitted. `npm run build` remains a development build with source maps for local debugging.
 
 The source icon at `src/resources/icons/icon.svg` is rasterized to PNG during the build because Chrome does not support SVG manifest icons.
 
@@ -108,6 +110,7 @@ YouTube changes markup frequently. Before broadening CSS selectors or adding tim
 - Route detection: `ytfs-watch-page` is present or absent incorrectly.
 - Selector drift: route class state is correct, but masthead or player styles no longer hit the right elements.
 - Readiness drift: auto-align finishes before URL id, `ytd-watch-flexy[video-id]`, media metadata, masthead measurement, and player alignment agree.
+- Error-page drift: unavailable/private/deleted watch pages leave `ytfs-auto-aligning` active because YouTube changed the error surface selectors.
 - Scroll restoration: YouTube moves the page after alignment and the one-frame guard no longer catches it.
 
 For player selector repairs, inspect from `video.video-stream.html5-main-video` and `#movie_player` upward through `ytd-player`, `#player`, `#player-container`, `#full-bleed-container`, and `ytd-watch-flexy`. Keep player selectors scoped below `:root.ytfs-watch-page ytd-watch-flexy`.

@@ -28,6 +28,7 @@ When diagnosing a broken watch page, collect these values from the live page:
 - `document.querySelector("ytd-watch-flexy")?.getAttribute("video-id")`
 - `document.querySelector("video.video-stream.html5-main-video")?.videoWidth`
 - `document.querySelector("video.video-stream.html5-main-video")?.videoHeight`
+- Whether any `ytd-watch-flexy #error-screen`, `.ytp-error`, or `yt-player-error-message-renderer` match is visibly rendered.
 - Player snap target `getBoundingClientRect().top` and `.height`
 - Masthead `getBoundingClientRect().top` and `.height`
 - Computed `--ytfs-player-height`
@@ -39,6 +40,12 @@ Expected aligned watch-page state:
 - URL video id matches `ytd-watch-flexy[video-id]`.
 - `scrollY` equals the measured masthead height, within normal subpixel tolerance.
 - Player snap target top is `0`, within `SNAP_TOLERANCE_PX`.
+
+Expected unavailable/error watch-page state:
+
+- `ytfs-watch-page` is present.
+- `ytfs-auto-aligning` is absent after YouTube renders a visible error surface.
+- Masthead remains in normal flow.
 
 Expected non-watch state:
 
@@ -67,9 +74,10 @@ If YouTube changes masthead markup:
 If YouTube changes route lifecycle behavior:
 
 1. Confirm `isWatchPageUrl()` is still correct for standard video pages.
-2. Check whether `yt-navigate-start`, `yt-navigate-finish`, `yt-page-data-updated`, or History API patches still fire.
+2. Check whether `yt-navigate-start`, `yt-navigate-finish`, `yt-page-data-updated`, `popstate`, or relevant DOM mutations still fire.
 3. Prefer adding another concrete route/readiness signal over adding delayed timers.
 4. Keep automatic alignment completion gated by URL id, `ytd-watch-flexy[video-id]`, video metadata, masthead measurement, and player alignment.
+5. Keep error-page fail-open behavior event-driven by YouTube-rendered error nodes, not by elapsed time.
 
 ## Testing Checklist
 

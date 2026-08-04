@@ -31,7 +31,7 @@ A page is considered active when all of these are true:
 - `location.search` has a non-empty `v` parameter.
 - The current page is not a Shorts route.
 
-The controller listens for YouTube navigation events and also patches `history.pushState` / `history.replaceState` as a fallback.
+The controller listens for YouTube navigation events, `popstate`, and relevant DOM mutations. It does not monkey-patch `history.pushState` / `history.replaceState` because manifest content scripts run in an isolated world by default.
 
 Route readiness is stricter than route detection. Automatic alignment may start as soon as a watch URL is detected, but it should not finish until:
 
@@ -40,6 +40,8 @@ Route readiness is stricter than route detection. Automatic alignment may start 
 - The media element has intrinsic metadata through `video.videoWidth` and `video.videoHeight`.
 - The masthead has a measurable rendered height.
 - The player snap target is aligned with the viewport top.
+
+If YouTube commits the route but renders a visible playback error surface instead of playable media, the controller fails open and removes `ytfs-auto-aligning` once the masthead is measurable.
 
 ## Layout Strategy
 
@@ -61,6 +63,8 @@ When active:
 The CSS intentionally uses several selector variants for player containers because YouTube changes structure between normal, theater, watch-flexy, and full-bleed layouts.
 
 The implementation uses browser-controlled scroll snapping for manual scrolling, with JavaScript only handling route-entry alignment and wheel overshoot correction.
+
+DOM mutation handling is filtered to route, masthead, player, media, and watch-error nodes. YouTube pages mutate continuously, so unrelated document mutations should not schedule layout checks.
 
 ## Selector Ownership
 
