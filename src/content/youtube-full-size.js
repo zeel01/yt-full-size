@@ -3,6 +3,9 @@ const READY_CLASS_NAME = "ytfs-ready";
 const THEATER_ATTRIBUTE_NAME = "data-ytfs-managed-theater";
 const SNAP_TOLERANCE_PX = 4;
 const SNAP_COOLDOWN_MS = 360;
+const AUTO_SCROLL_REALIGN_MS = 2500;
+const AUTO_SCROLL_REALIGN_DISTANCE_PX = 96;
+const AUTO_SCROLL_REALIGN_DELAYS_MS = [150, 500, 1000];
 const PLAYER_HEIGHT_PROPERTY = "--ytfs-player-height";
 const ROUTE_EVENTS = [
   "yt-navigate-start",
@@ -53,7 +56,9 @@ class YouTubeFullSizeController {
     this.boundHandleWheel = (event) => this.handleWheel(event);
     this.boundHandleResize = () => this.updatePlayerHeight();
     this.boundHandleVideoMetadata = () => this.updatePlayerHeight();
+    this.activeVideoId = "";
     this.autoScrolledVideoId = "";
+    this.autoScrolledAt = 0;
     this.snapCooldownUntil = 0;
     this.videoElement = null;
   }
@@ -163,22 +168,44 @@ class YouTubeFullSizeController {
    * @returns {void}
    */
   updateState() {
-    const active = isWatchPageUrl(new URL(this.window.location.href));
+    const url = new URL(this.window.location.href);
+    const active = isWatchPageUrl(url);
+    const videoId = active ? url.searchParams.get("v") : "";
     this.root.classList.toggle(WATCH_CLASS_NAME, active);
 
     if (active) {
+      this.syncActiveVideoId(videoId);
       this.applyWatchPageHints();
       this.syncVideoElement();
       this.updatePlayerHeight();
-      this.scrollToPlayerOnce();
+      this.scrollToPlayerOnce(videoId);
       return;
     }
 
+    this.activeVideoId = "";
     this.autoScrolledVideoId = "";
+    this.autoScrolledAt = 0;
     this.snapCooldownUntil = 0;
     this.detachVideoElement();
     this.clearPlayerHeight();
     this.removeWatchPageHints();
+  }
+
+  /**
+   * Resets per-video scroll state when YouTube changes watch routes.
+   *
+   * @param {string} videoId The current watch page video id.
+   * @returns {void}
+   */
+  syncActiveVideoId(videoId) {
+    if (this.activeVideoId === videoId) {
+      return;
+    }
+
+    this.activeVideoId = videoId;
+    this.autoScrolledVideoId = "";
+    this.autoScrolledAt = 0;
+    this.snapCooldownUntil = 0;
   }
 
   /**
@@ -275,7 +302,12 @@ class YouTubeFullSizeController {
     const playerContainer = this.getPlayerSnapTarget();
     const playerWidth = this.getElementWidth(playerContainer) ?? this.window.innerWidth;
     const height = Math.min(this.window.innerHeight, playerWidth / aspectRatio);
+    const previousHeight = this.getPlayerHeightProperty();
     this.root.style.setProperty(PLAYER_HEIGHT_PROPERTY, `${height}px`);
+
+    if (this.shouldRealignAfterHeightChange(previousHeight, height)) {
+      this.schedulePlayerRealign(this.activeVideoId);
+    }
   }
 
   /**
@@ -318,6 +350,105 @@ class YouTubeFullSizeController {
     }
 
     return width;
+  }
+
+  /**
+   * Gets the current extension-owned player height value.
+   *
+   * @returns {number|null} The current player height in pixels, if set.
+   */
+  getPlayerHeightProperty() {
+    const value = this.root.style.getPropertyValue(PLAYER_HEIGHT_PROPERTY);
+    const height = Number.parseFloat(value);
+
+    if (!Number.isFinite(height)) {
+      return null;
+    }
+
+    return height;
+  }
+
+  /**
+   * Determines whether a height update should correct recent auto-scroll alignment.
+   *
+   * @param {number|null} previousHeight The previous player height in pixels.
+   * @param {number} nextHeight The next player height in pixels.
+   * @returns {boolean} True when the automatic snap should be refreshed.
+   */
+  shouldRealignAfterHeightChange(previousHeight, nextHeight) {
+    if (this.autoScrolledVideoId !== this.activeVideoId || this.autoScrolledAt === 0) {
+      return false;
+    }
+
+    if (this.window.performance.now() - this.autoScrolledAt > AUTO_SCROLL_REALIGN_MS) {
+      return false;
+    }
+
+    if (previousHeight == null) {
+      return true;
+    }
+
+    return Math.abs(previousHeight - nextHeight) > SNAP_TOLERANCE_PX;
+  }
+
+  /**
+   * Aligns the current player on the next frame after layout has updated.
+   *
+   * @param {string} videoId The video id that started automatic scrolling.
+   * @returns {void}
+   */
+  schedulePlayerRealign(videoId) {
+    nextFrame(() => {
+      this.realignAutoScrolledPlayer(videoId);
+    });
+  }
+
+  /**
+   * Schedules delayed alignment checks for YouTube SPA scroll restoration.
+   *
+   * @param {string} videoId The video id that started automatic scrolling.
+   * @returns {void}
+   */
+  scheduleAutoScrollRealigns(videoId) {
+    for (const delay of AUTO_SCROLL_REALIGN_DELAYS_MS) {
+      this.window.setTimeout(() => {
+        this.realignAutoScrolledPlayer(videoId);
+      }, delay);
+    }
+  }
+
+  /**
+   * Corrects automatic player alignment when the player remains near the target.
+   *
+   * @param {string} videoId The video id that started automatic scrolling.
+   * @returns {void}
+   */
+  realignAutoScrolledPlayer(videoId) {
+    if (!this.shouldAutoScrollRealign(videoId)) {
+      return;
+    }
+
+    const playerContainer = this.getPlayerSnapTarget();
+
+    if (playerContainer == null || Math.abs(playerContainer.getBoundingClientRect().top) > AUTO_SCROLL_REALIGN_DISTANCE_PX) {
+      return;
+    }
+
+    this.scrollElementToTop(playerContainer);
+  }
+
+  /**
+   * Determines whether a delayed automatic alignment may still run.
+   *
+   * @param {string} videoId The video id that started automatic scrolling.
+   * @returns {boolean} True when auto-alignment is still current.
+   */
+  shouldAutoScrollRealign(videoId) {
+    if (videoId === "" || videoId !== this.activeVideoId || this.autoScrolledVideoId !== videoId || this.autoScrolledAt === 0) {
+      return false;
+    }
+
+    return this.window.performance.now() - this.autoScrolledAt <= AUTO_SCROLL_REALIGN_MS;
   }
 
   /**
@@ -382,8 +513,7 @@ class YouTubeFullSizeController {
    *
    * @returns {void}
    */
-  scrollToPlayerOnce() {
-    const videoId = new URL(this.window.location.href).searchParams.get("v");
+  scrollToPlayerOnce(videoId = this.activeVideoId) {
     const playerContainer = this.getPlayerSnapTarget();
 
     if (videoId == null || videoId === "" || playerContainer == null || this.autoScrolledVideoId === videoId) {
@@ -391,10 +521,12 @@ class YouTubeFullSizeController {
     }
 
     this.autoScrolledVideoId = videoId;
+    this.autoScrolledAt = this.window.performance.now();
 
     nextFrame(() => {
       this.scrollElementToTop(playerContainer);
     });
+    this.scheduleAutoScrollRealigns(videoId);
   }
 
   /**
