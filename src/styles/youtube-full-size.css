@@ -1,11 +1,11 @@
 :root.ytfs-ready {
-  --ytfs-masthead-height: 56px;
   --ytfs-player-height: 100vh;
 }
 
 :root.ytfs-watch-page,
 :root:has(ytd-watch-flexy[video-id]),
 :root.ytfs-watch-page body {
+  overflow-anchor: none !important;
   scroll-padding-top: 0 !important;
   scroll-snap-type: y proximity !important;
 }
@@ -28,6 +28,16 @@
   z-index: auto !important;
 }
 
+:root.ytfs-watch-page.ytfs-auto-aligning ytd-app #masthead-container,
+:root:has(ytd-watch-flexy[video-id]).ytfs-auto-aligning ytd-app #masthead-container {
+  left: 0 !important;
+  position: absolute !important;
+  top: 0 !important;
+  transform: translateY(-100%) !important;
+  width: 100% !important;
+  z-index: auto !important;
+}
+
 :root.ytfs-watch-page ytd-masthead #background,
 :root:has(ytd-watch-flexy[video-id]) ytd-masthead #background {
   background: var(--yt-spec-base-background, #0f0f0f) !important;
@@ -46,6 +56,7 @@
 :root:has(ytd-watch-flexy[video-id]) #page-manager,
 :root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy {
   margin-top: 0 !important;
+  overflow-anchor: none !important;
   padding-top: 0 !important;
 }
 

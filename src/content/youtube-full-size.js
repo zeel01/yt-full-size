@@ -1,11 +1,9 @@
 const WATCH_CLASS_NAME = "ytfs-watch-page";
 const READY_CLASS_NAME = "ytfs-ready";
+const AUTO_ALIGNING_CLASS_NAME = "ytfs-auto-aligning";
 const THEATER_ATTRIBUTE_NAME = "data-ytfs-managed-theater";
 const SNAP_TOLERANCE_PX = 4;
 const SNAP_COOLDOWN_MS = 360;
-const AUTO_SCROLL_REALIGN_MS = 2500;
-const AUTO_SCROLL_REALIGN_DISTANCE_PX = 96;
-const AUTO_SCROLL_REALIGN_DELAYS_MS = [150, 500, 1000];
 const PLAYER_HEIGHT_PROPERTY = "--ytfs-player-height";
 const ROUTE_EVENTS = [
   "yt-navigate-start",
@@ -49,16 +47,21 @@ class YouTubeFullSizeController {
     this.window = windowRef;
     this.root = documentRef.documentElement;
     this.updateHandle = 0;
-    this.observer = new MutationObserver(() => this.scheduleUpdate());
+    this.autoAlignHandle = 0;
+    this.postAutoAlignHandle = 0;
+    this.postAutoAlignGuardActive = false;
+    this.observer = new MutationObserver(() => this.handleDocumentMutation());
     this.originalPushState = windowRef.history.pushState;
     this.originalReplaceState = windowRef.history.replaceState;
     this.boundScheduleUpdate = () => this.scheduleUpdate();
+    this.boundHandleRouteEvent = (event) => this.handleRouteEvent(event);
     this.boundHandleWheel = (event) => this.handleWheel(event);
+    this.boundHandleScroll = () => this.handleScroll();
     this.boundHandleResize = () => this.updatePlayerHeight();
     this.boundHandleVideoMetadata = () => this.updatePlayerHeight();
     this.activeVideoId = "";
     this.autoScrolledVideoId = "";
-    this.autoScrolledAt = 0;
+    this.autoAligningVideoId = "";
     this.snapCooldownUntil = 0;
     this.videoElement = null;
   }
@@ -85,7 +88,7 @@ class YouTubeFullSizeController {
    */
   bindRouteEvents() {
     for (const eventName of ROUTE_EVENTS) {
-      this.window.addEventListener(eventName, this.boundScheduleUpdate, true);
+      this.window.addEventListener(eventName, this.boundHandleRouteEvent, true);
     }
   }
 
@@ -98,6 +101,10 @@ class YouTubeFullSizeController {
     this.window.addEventListener("wheel", this.boundHandleWheel, {
       capture: true,
       passive: false
+    });
+    this.window.addEventListener("scroll", this.boundHandleScroll, {
+      capture: true,
+      passive: true
     });
   }
 
@@ -120,6 +127,27 @@ class YouTubeFullSizeController {
       childList: true,
       subtree: true
     });
+  }
+
+  /**
+   * Handles document mutations that may move the player during SPA navigation.
+   *
+   * @returns {void}
+   */
+  handleDocumentMutation() {
+    this.scheduleUpdate();
+    this.scheduleAutoAlignCheck();
+  }
+
+  /**
+   * Handles YouTube route lifecycle events.
+   *
+   * @param {Event} event The route event.
+   * @returns {void}
+   */
+  handleRouteEvent() {
+    this.scheduleUpdate();
+    this.scheduleAutoAlignCheck();
   }
 
   /**
@@ -184,7 +212,7 @@ class YouTubeFullSizeController {
 
     this.activeVideoId = "";
     this.autoScrolledVideoId = "";
-    this.autoScrolledAt = 0;
+    this.stopAutoAligning();
     this.snapCooldownUntil = 0;
     this.detachVideoElement();
     this.clearPlayerHeight();
@@ -204,7 +232,7 @@ class YouTubeFullSizeController {
 
     this.activeVideoId = videoId;
     this.autoScrolledVideoId = "";
-    this.autoScrolledAt = 0;
+    this.stopAutoAligning();
     this.snapCooldownUntil = 0;
   }
 
@@ -295,7 +323,6 @@ class YouTubeFullSizeController {
     const aspectRatio = this.getVideoAspectRatio();
 
     if (aspectRatio == null) {
-      this.clearPlayerHeight();
       return;
     }
 
@@ -306,7 +333,7 @@ class YouTubeFullSizeController {
     this.root.style.setProperty(PLAYER_HEIGHT_PROPERTY, `${height}px`);
 
     if (this.shouldRealignAfterHeightChange(previousHeight, height)) {
-      this.schedulePlayerRealign(this.activeVideoId);
+      this.scheduleAutoAlignCheck();
     }
   }
 
@@ -376,11 +403,7 @@ class YouTubeFullSizeController {
    * @returns {boolean} True when the automatic snap should be refreshed.
    */
   shouldRealignAfterHeightChange(previousHeight, nextHeight) {
-    if (this.autoScrolledVideoId !== this.activeVideoId || this.autoScrolledAt === 0) {
-      return false;
-    }
-
-    if (this.window.performance.now() - this.autoScrolledAt > AUTO_SCROLL_REALIGN_MS) {
+    if (!this.isAutoAligning()) {
       return false;
     }
 
@@ -392,29 +415,213 @@ class YouTubeFullSizeController {
   }
 
   /**
-   * Aligns the current player on the next frame after layout has updated.
+   * Starts temporary layout control while YouTube settles a watch route.
    *
-   * @param {string} videoId The video id that started automatic scrolling.
+   * @param {string} videoId The video id being aligned.
    * @returns {void}
    */
-  schedulePlayerRealign(videoId) {
-    nextFrame(() => {
-      this.realignAutoScrolledPlayer(videoId);
+  startAutoAligning(videoId) {
+    this.autoAligningVideoId = videoId;
+    this.root.classList.add(AUTO_ALIGNING_CLASS_NAME);
+    this.scheduleAutoAlignCheck();
+  }
+
+  /**
+   * Gets the current watch page video id.
+   *
+   * @returns {string} The current video id, if present.
+   */
+  getCurrentVideoId() {
+    const url = new URL(this.window.location.href);
+
+    if (!isWatchPageUrl(url)) {
+      return "";
+    }
+
+    return url.searchParams.get("v") ?? "";
+  }
+
+  /**
+   * Stops temporary layout control and restores normal masthead flow.
+   *
+   * @returns {void}
+   */
+  stopAutoAligning() {
+    this.autoAligningVideoId = "";
+    this.finishAutoAligningLayout();
+  }
+
+  /**
+   * Restores normal masthead flow without moving the aligned player.
+   *
+   * @returns {void}
+   */
+  finishAutoAligningLayout() {
+    if (!this.root.classList.contains(AUTO_ALIGNING_CLASS_NAME)) {
+      return;
+    }
+
+    const mastheadHeight = this.getMastheadHeight();
+
+    if (mastheadHeight == null) {
+      this.root.classList.remove(AUTO_ALIGNING_CLASS_NAME);
+      return;
+    }
+
+    if (this.window.scrollY < mastheadHeight) {
+      this.window.scrollTo({
+        top: mastheadHeight,
+        behavior: "instant"
+      });
+    }
+
+    this.root.classList.remove(AUTO_ALIGNING_CLASS_NAME);
+    this.startPostAutoAlignGuard();
+  }
+
+  /**
+   * Starts a one-frame guard for scroll snap after restoring masthead flow.
+   *
+   * @returns {void}
+   */
+  startPostAutoAlignGuard() {
+    this.postAutoAlignGuardActive = true;
+    this.schedulePostAutoAlignCheck();
+  }
+
+  /**
+   * Schedules a post-alignment correction check.
+   *
+   * @returns {void}
+   */
+  schedulePostAutoAlignCheck() {
+    if (!this.postAutoAlignGuardActive || this.postAutoAlignHandle !== 0) {
+      return;
+    }
+
+    this.postAutoAlignHandle = nextFrame(() => {
+      this.postAutoAlignHandle = 0;
+      this.checkPostAutoAlignment();
     });
   }
 
   /**
-   * Schedules delayed alignment checks for YouTube SPA scroll restoration.
+   * Corrects a scroll snap back to the masthead after temporary layout ends.
    *
-   * @param {string} videoId The video id that started automatic scrolling.
    * @returns {void}
    */
-  scheduleAutoScrollRealigns(videoId) {
-    for (const delay of AUTO_SCROLL_REALIGN_DELAYS_MS) {
-      this.window.setTimeout(() => {
-        this.realignAutoScrolledPlayer(videoId);
-      }, delay);
+  checkPostAutoAlignment() {
+    if (!this.postAutoAlignGuardActive) {
+      return;
     }
+
+    this.postAutoAlignGuardActive = false;
+
+    const playerContainer = this.getPlayerSnapTarget();
+
+    if (playerContainer == null) {
+      return;
+    }
+
+    const playerTop = playerContainer.getBoundingClientRect().top;
+    const mastheadHeight = this.getMastheadHeight();
+    const correctionLimit = this.getAutoAlignCorrectionLimit();
+
+    if (this.window.scrollY > SNAP_TOLERANCE_PX && Math.abs(playerTop) <= SNAP_TOLERANCE_PX) {
+      return;
+    }
+
+    if (mastheadHeight == null || correctionLimit == null || Math.abs(playerTop) > correctionLimit) {
+      return;
+    }
+
+    this.window.scrollTo({
+      top: mastheadHeight,
+      behavior: "instant"
+    });
+  }
+
+  /**
+   * Gets the current masthead layout height.
+   *
+   * @returns {number|null} The masthead height in pixels, if measurable.
+   */
+  getMastheadHeight() {
+    const masthead = this.document.querySelector("ytd-app #masthead-container, ytd-masthead");
+    const height = masthead?.getBoundingClientRect().height;
+
+    if (height == null || height <= 0) {
+      return null;
+    }
+
+    return height;
+  }
+
+  /**
+   * Gets the maximum distance worth correcting during automatic alignment.
+   *
+   * @returns {number|null} The measured correction limit in pixels, if available.
+   */
+  getAutoAlignCorrectionLimit() {
+    const mastheadHeight = this.getMastheadHeight();
+
+    if (mastheadHeight == null) {
+      return null;
+    }
+
+    return mastheadHeight * 2;
+  }
+
+  /**
+   * Schedules an automatic alignment check after pending layout work.
+   *
+   * @returns {void}
+   */
+  scheduleAutoAlignCheck() {
+    if (!this.isAutoAligning() || this.autoAlignHandle !== 0) {
+      return;
+    }
+
+    this.autoAlignHandle = nextFrame(() => {
+      this.autoAlignHandle = 0;
+      this.checkAutoAlignment();
+    });
+  }
+
+  /**
+   * Corrects player alignment and finishes when the current page is stable.
+   *
+   * @returns {void}
+   */
+  checkAutoAlignment() {
+    if (!this.isAutoAligning()) {
+      return;
+    }
+
+    this.realignAutoScrolledPlayer(this.autoAligningVideoId);
+
+    if (this.isAutoAlignReadyToFinish()) {
+      this.stopAutoAligning();
+    }
+  }
+
+  /**
+   * Determines whether YouTube has committed the current watch route.
+   *
+   * @returns {boolean} True when temporary alignment mode can end.
+   */
+  isAutoAlignReadyToFinish() {
+    const videoId = this.getCurrentVideoId();
+
+    if (videoId === "" || videoId !== this.autoAligningVideoId) {
+      return false;
+    }
+
+    if (this.getWatchFlexyVideoId() !== videoId) {
+      return false;
+    }
+
+    return this.isPlayerAligned() && this.getVideoAspectRatio() != null && this.getMastheadHeight() != null;
   }
 
   /**
@@ -424,31 +631,61 @@ class YouTubeFullSizeController {
    * @returns {void}
    */
   realignAutoScrolledPlayer(videoId) {
-    if (!this.shouldAutoScrollRealign(videoId)) {
+    if (videoId === "" || videoId !== this.activeVideoId || this.autoScrolledVideoId !== videoId) {
       return;
     }
 
     const playerContainer = this.getPlayerSnapTarget();
 
-    if (playerContainer == null || Math.abs(playerContainer.getBoundingClientRect().top) > AUTO_SCROLL_REALIGN_DISTANCE_PX) {
+    if (playerContainer == null) {
       return;
     }
 
-    this.scrollElementToTop(playerContainer);
+    const playerTop = playerContainer.getBoundingClientRect().top;
+    const correctionLimit = this.getAutoAlignCorrectionLimit();
+
+    if (Math.abs(playerTop) <= SNAP_TOLERANCE_PX) {
+      return;
+    }
+
+    if (correctionLimit == null || Math.abs(playerTop) > correctionLimit) {
+      return;
+    }
+
+    this.scrollElementToTop(playerContainer, "instant", "direct");
   }
 
   /**
-   * Determines whether a delayed automatic alignment may still run.
+   * Determines whether automatic alignment is active for the current route.
    *
-   * @param {string} videoId The video id that started automatic scrolling.
-   * @returns {boolean} True when auto-alignment is still current.
+   * @returns {boolean} True when automatic alignment is active.
    */
-  shouldAutoScrollRealign(videoId) {
-    if (videoId === "" || videoId !== this.activeVideoId || this.autoScrolledVideoId !== videoId || this.autoScrolledAt === 0) {
+  isAutoAligning() {
+    return this.autoAligningVideoId !== "" && this.autoAligningVideoId === this.activeVideoId;
+  }
+
+  /**
+   * Determines whether the current player is aligned with the viewport top.
+   *
+   * @returns {boolean} True when the player is aligned.
+   */
+  isPlayerAligned() {
+    const playerContainer = this.getPlayerSnapTarget();
+
+    if (playerContainer == null) {
       return false;
     }
 
-    return this.window.performance.now() - this.autoScrolledAt <= AUTO_SCROLL_REALIGN_MS;
+    return Math.abs(playerContainer.getBoundingClientRect().top) <= SNAP_TOLERANCE_PX;
+  }
+
+  /**
+   * Gets YouTube's committed watch-flexy video id.
+   *
+   * @returns {string} The watch-flexy video id, if present.
+   */
+  getWatchFlexyVideoId() {
+    return this.document.querySelector("ytd-watch-flexy")?.getAttribute("video-id") ?? "";
   }
 
   /**
@@ -479,6 +716,23 @@ class YouTubeFullSizeController {
 
     event.preventDefault();
     this.snapToPlayer(playerContainer);
+  }
+
+  /**
+   * Corrects late scroll restoration during automatic player alignment.
+   *
+   * @returns {void}
+   */
+  handleScroll() {
+    if (this.postAutoAlignGuardActive) {
+      this.schedulePostAutoAlignCheck();
+    }
+
+    if (!this.isAutoAligning()) {
+      return;
+    }
+
+    this.scheduleAutoAlignCheck();
   }
 
   /**
@@ -521,12 +775,12 @@ class YouTubeFullSizeController {
     }
 
     this.autoScrolledVideoId = videoId;
-    this.autoScrolledAt = this.window.performance.now();
+    this.startAutoAligning(videoId);
 
     nextFrame(() => {
-      this.scrollElementToTop(playerContainer);
+      this.scrollElementToTop(playerContainer, "instant", "direct");
+      this.scheduleAutoAlignCheck();
     });
-    this.scheduleAutoScrollRealigns(videoId);
   }
 
   /**
@@ -547,9 +801,18 @@ class YouTubeFullSizeController {
    *
    * @param {Element} element The element to align to the viewport top.
    * @param {ScrollBehavior} behavior The browser scroll behavior to use.
+   * @param {"element"|"direct"} strategy The scrolling strategy to use.
    * @returns {void}
    */
-  scrollElementToTop(element, behavior = "instant") {
+  scrollElementToTop(element, behavior = "instant", strategy = "element") {
+    if (strategy === "direct") {
+      this.window.scrollTo({
+        top: this.window.scrollY + element.getBoundingClientRect().top,
+        behavior
+      });
+      return;
+    }
+
     element.scrollIntoView({
       block: "start",
       behavior
