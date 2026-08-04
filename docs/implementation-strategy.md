@@ -22,8 +22,8 @@
 - Watch page: player begins at the top of the viewport.
 - Watch page: player height tracks the browser window height.
 - Watch page: masthead remains visible.
-- Watch page: initial navigation automatically scrolls to the player.
-- Watch page: scrolling up exposes the masthead spacer, and the next downward scroll snaps back to the player.
+- Watch page: initial navigation automatically scrolls to the player once.
+- Watch page: scrolling up exposes the masthead, and the next downward scroll snaps back to the player without repeated JavaScript scroll calls.
 - Watch page: scrolling below the player still reaches comments and related content.
 - Home page: no full-size player styles apply.
 - Search page: no full-size player styles apply.

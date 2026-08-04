@@ -1,7 +1,6 @@
 const WATCH_CLASS_NAME = "ytfs-watch-page";
 const READY_CLASS_NAME = "ytfs-ready";
 const THEATER_ATTRIBUTE_NAME = "data-ytfs-managed-theater";
-const SNAP_SPACER_CLASS_NAME = "ytfs-snap-spacer";
 const ROUTE_EVENTS = [
   "yt-navigate-start",
   "yt-navigate-finish",
@@ -48,6 +47,7 @@ class YouTubeFullSizeController {
     this.originalPushState = windowRef.history.pushState;
     this.originalReplaceState = windowRef.history.replaceState;
     this.boundScheduleUpdate = () => this.scheduleUpdate();
+    this.autoScrolledVideoId = "";
   }
 
   /**
@@ -137,10 +137,11 @@ class YouTubeFullSizeController {
 
     if (active) {
       this.applyWatchPageHints();
-      this.scrollToPlayer();
+      this.scrollToPlayerOnce();
       return;
     }
 
+    this.autoScrolledVideoId = "";
     this.removeWatchPageHints();
   }
 
@@ -160,8 +161,6 @@ class YouTubeFullSizeController {
       watchFlexy.setAttribute(THEATER_ATTRIBUTE_NAME, "true");
       watchFlexy.setAttribute("theater", "");
     }
-
-    this.ensureSnapSpacer(watchFlexy);
   }
 
   /**
@@ -178,55 +177,28 @@ class YouTubeFullSizeController {
 
     managedWatchFlexy.removeAttribute(THEATER_ATTRIBUTE_NAME);
     managedWatchFlexy.removeAttribute("theater");
-    this.removeSnapSpacer();
   }
 
   /**
-   * Inserts a snap spacer before the watch layout so the masthead can remain visible.
-   *
-   * @param {Element} watchFlexy The YouTube watch page root element.
-   * @returns {void}
-   */
-  ensureSnapSpacer(watchFlexy) {
-    if (this.document.querySelector(`.${SNAP_SPACER_CLASS_NAME}`) != null) {
-      return;
-    }
-
-    const spacer = this.document.createElement("div");
-    spacer.className = SNAP_SPACER_CLASS_NAME;
-    watchFlexy.before(spacer);
-  }
-
-  /**
-   * Removes the snap spacer when leaving watch pages.
+   * Scrolls to the player snap point once for each video page entry.
    *
    * @returns {void}
    */
-  removeSnapSpacer() {
-    const spacer = this.document.querySelector(`.${SNAP_SPACER_CLASS_NAME}`);
-
-    if (spacer == null) {
-      return;
-    }
-
-    spacer.remove();
-  }
-
-  /**
-   * Scrolls to the player snap point when entering a watch page.
-   *
-   * @returns {void}
-   */
-  scrollToPlayer() {
+  scrollToPlayerOnce() {
+    const videoId = new URL(this.window.location.href).searchParams.get("v");
     const watchFlexy = this.document.querySelector("ytd-watch-flexy");
 
-    if (watchFlexy == null) {
+    if (videoId == null || videoId === "" || watchFlexy == null || this.autoScrolledVideoId === videoId) {
       return;
     }
 
-    watchFlexy.scrollIntoView({
-      block: "start",
-      behavior: "instant"
+    this.autoScrolledVideoId = videoId;
+
+    nextFrame(() => {
+      watchFlexy.scrollIntoView({
+        block: "start",
+        behavior: "instant"
+      });
     });
   }
 }

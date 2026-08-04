@@ -32,10 +32,10 @@ The controller listens for YouTube navigation events and also patches `history.p
 
 When active:
 
-- The masthead remains visible and fixed at the top of the viewport.
-- A snap spacer before the watch layout creates a masthead-visible scroll position.
+- The masthead remains visible in normal document flow when the page is at the top.
+- The masthead is one scroll-snap target.
 - The watch layout itself is a snap target, so the first downward scroll aligns the player with the viewport top.
-- The controller automatically scrolls to the player snap target when entering a watch page.
+- The controller automatically scrolls to the player snap target once when entering a video page.
 - The player containers are forced to `height: 100vh`.
 - The player is placed at the top of the page, under the hidden masthead layer.
 - The primary video element and YouTube player internals inherit full container height.
@@ -43,7 +43,7 @@ When active:
 
 The CSS intentionally uses several selector variants for player containers because YouTube changes structure between normal, theater, watch-flexy, and full-bleed layouts.
 
-This branch experiments with scroll snapping instead of hiding/revealing the masthead.
+This branch experiments with browser-controlled scroll snapping instead of hiding/revealing the masthead.
 
 ## Non-Goals
 
