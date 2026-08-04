@@ -1,6 +1,7 @@
 const WATCH_CLASS_NAME = "ytfs-watch-page";
 const READY_CLASS_NAME = "ytfs-ready";
 const THEATER_ATTRIBUTE_NAME = "data-ytfs-managed-theater";
+const SNAP_SPACER_CLASS_NAME = "ytfs-snap-spacer";
 const ROUTE_EVENTS = [
   "yt-navigate-start",
   "yt-navigate-finish",
@@ -136,6 +137,7 @@ class YouTubeFullSizeController {
 
     if (active) {
       this.applyWatchPageHints();
+      this.scrollToPlayer();
       return;
     }
 
@@ -158,6 +160,8 @@ class YouTubeFullSizeController {
       watchFlexy.setAttribute(THEATER_ATTRIBUTE_NAME, "true");
       watchFlexy.setAttribute("theater", "");
     }
+
+    this.ensureSnapSpacer(watchFlexy);
   }
 
   /**
@@ -174,6 +178,56 @@ class YouTubeFullSizeController {
 
     managedWatchFlexy.removeAttribute(THEATER_ATTRIBUTE_NAME);
     managedWatchFlexy.removeAttribute("theater");
+    this.removeSnapSpacer();
+  }
+
+  /**
+   * Inserts a snap spacer before the watch layout so the masthead can remain visible.
+   *
+   * @param {Element} watchFlexy The YouTube watch page root element.
+   * @returns {void}
+   */
+  ensureSnapSpacer(watchFlexy) {
+    if (this.document.querySelector(`.${SNAP_SPACER_CLASS_NAME}`) != null) {
+      return;
+    }
+
+    const spacer = this.document.createElement("div");
+    spacer.className = SNAP_SPACER_CLASS_NAME;
+    watchFlexy.before(spacer);
+  }
+
+  /**
+   * Removes the snap spacer when leaving watch pages.
+   *
+   * @returns {void}
+   */
+  removeSnapSpacer() {
+    const spacer = this.document.querySelector(`.${SNAP_SPACER_CLASS_NAME}`);
+
+    if (spacer == null) {
+      return;
+    }
+
+    spacer.remove();
+  }
+
+  /**
+   * Scrolls to the player snap point when entering a watch page.
+   *
+   * @returns {void}
+   */
+  scrollToPlayer() {
+    const watchFlexy = this.document.querySelector("ytd-watch-flexy");
+
+    if (watchFlexy == null) {
+      return;
+    }
+
+    watchFlexy.scrollIntoView({
+      block: "start",
+      behavior: "instant"
+    });
   }
 }
 

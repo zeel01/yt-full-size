@@ -1,73 +1,32 @@
 :root.ytfs-ready {
-  --ytfs-masthead-hidden-transform: none;
-  --ytfs-masthead-reveal-delay: 240ms;
-  --ytfs-masthead-transition-duration: 260ms;
-  --ytfs-masthead-transition-easing: cubic-bezier(0.2, 0, 0, 1);
-  --ytfs-masthead-transition: var(--ytfs-masthead-transition-duration) var(--ytfs-masthead-transition-easing);
+  --ytfs-masthead-height: 56px;
 }
 
 :root.ytfs-watch-page,
 :root:has(ytd-watch-flexy[video-id]),
 :root.ytfs-watch-page body {
   scroll-padding-top: 0 !important;
+  scroll-snap-type: y mandatory !important;
 }
 
 :root.ytfs-watch-page ytd-masthead,
 :root:has(ytd-watch-flexy[video-id]) ytd-masthead {
-  background: transparent !important;
+  background: var(--yt-spec-base-background, #0f0f0f) !important;
   opacity: 1 !important;
   position: fixed !important;
   top: 0 !important;
-  transform: var(--ytfs-masthead-hidden-transform) !important;
-  transition: transform var(--ytfs-masthead-transition) !important;
-  transition-delay: 0ms !important;
   z-index: 2147483647 !important;
 }
 
 :root.ytfs-watch-page ytd-masthead #background,
 :root:has(ytd-watch-flexy[video-id]) ytd-masthead #background {
   background: var(--yt-spec-base-background, #0f0f0f) !important;
-  opacity: 0 !important;
-  transition: opacity var(--ytfs-masthead-transition) !important;
-  transition-delay: 0ms !important;
+  opacity: 1 !important;
 }
 
 :root.ytfs-watch-page ytd-masthead #container,
 :root:has(ytd-watch-flexy[video-id]) ytd-masthead #container {
-  opacity: 0 !important;
-  transition: opacity var(--ytfs-masthead-transition) !important;
-  transition-delay: 0ms !important;
-}
-
-:root.ytfs-watch-page ytd-masthead:hover,
-:root.ytfs-watch-page ytd-masthead:focus,
-:root.ytfs-watch-page ytd-masthead:focus-within,
-:root:has(ytd-watch-flexy[video-id]) ytd-masthead:hover,
-:root:has(ytd-watch-flexy[video-id]) ytd-masthead:focus,
-:root:has(ytd-watch-flexy[video-id]) ytd-masthead:focus-within {
   opacity: 1 !important;
-  transform: translateY(0) !important;
-  transition-delay: var(--ytfs-masthead-reveal-delay) !important;
-}
-
-:root.ytfs-watch-page ytd-masthead:hover #background,
-:root.ytfs-watch-page ytd-masthead:focus #background,
-:root.ytfs-watch-page ytd-masthead:focus-within #background,
-:root:has(ytd-watch-flexy[video-id]) ytd-masthead:hover #background,
-:root:has(ytd-watch-flexy[video-id]) ytd-masthead:focus #background,
-:root:has(ytd-watch-flexy[video-id]) ytd-masthead:focus-within #background {
-  opacity: 1 !important;
-  transition-delay: var(--ytfs-masthead-reveal-delay) !important;
-}
-
-:root.ytfs-watch-page ytd-masthead:hover #container,
-:root.ytfs-watch-page ytd-masthead:focus #container,
-:root.ytfs-watch-page ytd-masthead:focus-within #container,
-:root:has(ytd-watch-flexy[video-id]) ytd-masthead:hover #container,
-:root:has(ytd-watch-flexy[video-id]) ytd-masthead:focus #container,
-:root:has(ytd-watch-flexy[video-id]) ytd-masthead:focus-within #container {
-  opacity: 1 !important;
-  transition-delay: var(--ytfs-masthead-reveal-delay) !important;
 }
 
 :root.ytfs-watch-page ytd-page-manager,
@@ -80,11 +39,21 @@
   padding-top: 0 !important;
 }
 
+:root.ytfs-watch-page .ytfs-snap-spacer,
+:root:has(ytd-watch-flexy[video-id]) .ytfs-snap-spacer {
+  display: block !important;
+  height: var(--ytfs-masthead-height) !important;
+  scroll-snap-align: start !important;
+  scroll-snap-stop: always !important;
+}
+
 :root.ytfs-watch-page ytd-watch-flexy,
 :root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy {
   --ytd-watch-flexy-masthead-height: 0px !important;
   --ytd-watch-flexy-chat-max-height: 100vh !important;
   --ytd-watch-flexy-panel-max-height: 100vh !important;
+  scroll-snap-align: start !important;
+  scroll-snap-stop: always !important;
 }
 
 :root.ytfs-watch-page ytd-watch-flexy #player-theater-container,
