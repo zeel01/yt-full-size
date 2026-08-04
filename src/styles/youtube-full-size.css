@@ -1,7 +1,9 @@
 :root.ytfs-ready {
   --ytfs-masthead-hidden-transform: none;
   --ytfs-masthead-reveal-delay: 240ms;
-  --ytfs-masthead-transition: 140ms ease;
+  --ytfs-masthead-transition-duration: 260ms;
+  --ytfs-masthead-transition-easing: cubic-bezier(0.2, 0, 0, 1);
+  --ytfs-masthead-transition: var(--ytfs-masthead-transition-duration) var(--ytfs-masthead-transition-easing);
 }
 
 :root.ytfs-watch-page,
@@ -26,7 +28,7 @@
 :root:has(ytd-watch-flexy[video-id]) ytd-masthead #background {
   background: var(--yt-spec-base-background, #0f0f0f) !important;
   opacity: 0 !important;
-  transition: opacity 0ms linear !important;
+  transition: opacity var(--ytfs-masthead-transition) !important;
   transition-delay: 0ms !important;
 }
 
