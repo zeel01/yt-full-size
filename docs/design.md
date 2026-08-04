@@ -18,6 +18,11 @@ The extension uses a manifest-declared content script and stylesheet on YouTube 
 
 This keeps the route boundary explicit. YouTube often leaves stale watch-page DOM mounted after SPA navigation, so CSS structure selectors such as `:has(ytd-watch-flexy[video-id])` are intentionally avoided for global activation.
 
+There are two document-level classes:
+
+- `ytfs-watch-page`: active only when `location.pathname` is `/watch` and the URL has a non-empty `v` parameter.
+- `ytfs-auto-aligning`: active only while a watch route is settling and the controller is aligning the player to the viewport top.
+
 ## Page Detection
 
 A page is considered active when all of these are true:
@@ -27,6 +32,14 @@ A page is considered active when all of these are true:
 - The current page is not a Shorts route.
 
 The controller listens for YouTube navigation events and also patches `history.pushState` / `history.replaceState` as a fallback.
+
+Route readiness is stricter than route detection. Automatic alignment may start as soon as a watch URL is detected, but it should not finish until:
+
+- The current URL video id matches the video id being aligned.
+- `ytd-watch-flexy[video-id]` matches the current URL video id.
+- The media element has intrinsic metadata through `video.videoWidth` and `video.videoHeight`.
+- The masthead has a measurable rendered height.
+- The player snap target is aligned with the viewport top.
 
 ## Layout Strategy
 
@@ -49,6 +62,23 @@ The CSS intentionally uses several selector variants for player containers becau
 
 The implementation uses browser-controlled scroll snapping for manual scrolling, with JavaScript only handling route-entry alignment and wheel overshoot correction.
 
+## Selector Ownership
+
+- Route activation belongs to JavaScript only.
+- Masthead styles target `:root.ytfs-watch-page ytd-masthead` and `:root.ytfs-watch-page ytd-app #masthead-container`.
+- Player sizing targets known containers under `:root.ytfs-watch-page ytd-watch-flexy`.
+- The primary snap target is resolved in JavaScript by trying `#full-bleed-container`, `#player-full-bleed-container`, then `#player-container`.
+- Do not activate styles from stale DOM presence. In particular, avoid global selectors based on `ytd-watch-flexy[video-id]`.
+
+## Sizing Contract
+
+The player should contain the media without vertical letterboxing above or below it:
+
+- If the video aspect ratio fits within the viewport, the player height is `playerWidth / aspectRatio`.
+- If that would exceed the viewport height, the player height is capped at `window.innerHeight`.
+- If metadata is not available yet, the CSS fallback remains `100vh` or the previous measured value remains in place during SPA navigation.
+- Masthead scroll offsets are based on `getBoundingClientRect().height`; no fixed masthead height is assumed.
+
 ## Non-Goals
 
 - No popup UI.
@@ -59,4 +89,4 @@ The implementation uses browser-controlled scroll snapping for manual scrolling,
 
 ## Risks
 
-YouTube frequently changes markup. Future maintenance should first inspect whether route detection or player container selectors changed before adding new broad rules.
+YouTube frequently changes markup. Future maintenance should first inspect whether route detection, readiness signals, measured masthead behavior, or player container selectors changed before adding new broad rules.
