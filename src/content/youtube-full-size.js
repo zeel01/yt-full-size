@@ -1,6 +1,7 @@
 const WATCH_CLASS_NAME = "ytfs-watch-page";
 const READY_CLASS_NAME = "ytfs-ready";
 const THEATER_ATTRIBUTE_NAME = "data-ytfs-managed-theater";
+const TOP_SNAP_TOLERANCE_PX = 4;
 const ROUTE_EVENTS = [
   "yt-navigate-start",
   "yt-navigate-finish",
@@ -47,6 +48,7 @@ class YouTubeFullSizeController {
     this.originalPushState = windowRef.history.pushState;
     this.originalReplaceState = windowRef.history.replaceState;
     this.boundScheduleUpdate = () => this.scheduleUpdate();
+    this.boundHandleWheel = (event) => this.handleWheel(event);
     this.autoScrolledVideoId = "";
   }
 
@@ -59,6 +61,7 @@ class YouTubeFullSizeController {
     this.root.classList.add(READY_CLASS_NAME);
     this.patchHistory();
     this.bindRouteEvents();
+    this.bindScrollEvents();
     this.observeDocument();
     this.scheduleUpdate();
   }
@@ -72,6 +75,18 @@ class YouTubeFullSizeController {
     for (const eventName of ROUTE_EVENTS) {
       this.window.addEventListener(eventName, this.boundScheduleUpdate, true);
     }
+  }
+
+  /**
+   * Adds scroll input listeners for top-edge player snapping.
+   *
+   * @returns {void}
+   */
+  bindScrollEvents() {
+    this.window.addEventListener("wheel", this.boundHandleWheel, {
+      capture: true,
+      passive: false
+    });
   }
 
   /**
@@ -180,17 +195,38 @@ class YouTubeFullSizeController {
   }
 
   /**
+   * Handles one wheel step from the masthead snap point to the player snap point.
+   *
+   * @param {WheelEvent} event The wheel event.
+   * @returns {void}
+   */
+  handleWheel(event) {
+    if (!this.root.classList.contains(WATCH_CLASS_NAME) || event.defaultPrevented || event.deltaY <= 0 || event.ctrlKey) {
+      return;
+    }
+
+    if (this.window.scrollY > TOP_SNAP_TOLERANCE_PX) {
+      return;
+    }
+
+    const playerContainer = this.getPlayerSnapTarget();
+
+    if (playerContainer == null) {
+      return;
+    }
+
+    event.preventDefault();
+    this.scrollElementToTop(playerContainer);
+  }
+
+  /**
    * Scrolls to the player snap point once for each video page entry.
    *
    * @returns {void}
    */
   scrollToPlayerOnce() {
     const videoId = new URL(this.window.location.href).searchParams.get("v");
-    const playerContainer = this.document.querySelector([
-      "ytd-watch-flexy #full-bleed-container",
-      "ytd-watch-flexy #player-full-bleed-container",
-      "ytd-watch-flexy #player-container"
-    ].join(", "));
+    const playerContainer = this.getPlayerSnapTarget();
 
     if (videoId == null || videoId === "" || playerContainer == null || this.autoScrolledVideoId === videoId) {
       return;
@@ -199,10 +235,33 @@ class YouTubeFullSizeController {
     this.autoScrolledVideoId = videoId;
 
     nextFrame(() => {
-      playerContainer.scrollIntoView({
-        block: "start",
-        behavior: "instant"
-      });
+      this.scrollElementToTop(playerContainer);
+    });
+  }
+
+  /**
+   * Finds the current player snap target.
+   *
+   * @returns {Element|null} The player snap target, if present.
+   */
+  getPlayerSnapTarget() {
+    return this.document.querySelector([
+      "ytd-watch-flexy #full-bleed-container",
+      "ytd-watch-flexy #player-full-bleed-container",
+      "ytd-watch-flexy #player-container"
+    ].join(", "));
+  }
+
+  /**
+   * Scrolls an element to the viewport top without smooth animation.
+   *
+   * @param {Element} element The element to align to the viewport top.
+   * @returns {void}
+   */
+  scrollElementToTop(element) {
+    element.scrollIntoView({
+      block: "start",
+      behavior: "instant"
     });
   }
 }
