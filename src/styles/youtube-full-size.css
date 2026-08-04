@@ -3,23 +3,20 @@
 }
 
 :root.ytfs-watch-page,
-:root:has(ytd-watch-flexy[video-id]),
 :root.ytfs-watch-page body {
   overflow-anchor: none !important;
   scroll-padding-top: 0 !important;
   scroll-snap-type: y proximity !important;
 }
 
-:root.ytfs-watch-page ytd-masthead,
-:root:has(ytd-watch-flexy[video-id]) ytd-masthead {
+:root.ytfs-watch-page ytd-masthead {
   background: var(--yt-spec-base-background, #0f0f0f) !important;
   opacity: 1 !important;
   position: static !important;
   z-index: auto !important;
 }
 
-:root.ytfs-watch-page ytd-app #masthead-container,
-:root:has(ytd-watch-flexy[video-id]) ytd-app #masthead-container {
+:root.ytfs-watch-page ytd-app #masthead-container {
   position: static !important;
   top: auto !important;
   transform: none !important;
@@ -28,8 +25,7 @@
   z-index: auto !important;
 }
 
-:root.ytfs-watch-page.ytfs-auto-aligning ytd-app #masthead-container,
-:root:has(ytd-watch-flexy[video-id]).ytfs-auto-aligning ytd-app #masthead-container {
+:root.ytfs-watch-page.ytfs-auto-aligning ytd-app #masthead-container {
   left: 0 !important;
   position: absolute !important;
   top: 0 !important;
@@ -38,30 +34,24 @@
   z-index: auto !important;
 }
 
-:root.ytfs-watch-page ytd-masthead #background,
-:root:has(ytd-watch-flexy[video-id]) ytd-masthead #background {
+:root.ytfs-watch-page ytd-masthead #background {
   background: var(--yt-spec-base-background, #0f0f0f) !important;
   opacity: 1 !important;
 }
 
-:root.ytfs-watch-page ytd-masthead #container,
-:root:has(ytd-watch-flexy[video-id]) ytd-masthead #container {
+:root.ytfs-watch-page ytd-masthead #container {
   opacity: 1 !important;
 }
 
 :root.ytfs-watch-page ytd-page-manager,
 :root.ytfs-watch-page #page-manager,
-:root.ytfs-watch-page ytd-watch-flexy,
-:root:has(ytd-watch-flexy[video-id]) ytd-page-manager,
-:root:has(ytd-watch-flexy[video-id]) #page-manager,
-:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy {
+:root.ytfs-watch-page ytd-watch-flexy {
   margin-top: 0 !important;
   overflow-anchor: none !important;
   padding-top: 0 !important;
 }
 
-:root.ytfs-watch-page ytd-watch-flexy,
-:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy {
+:root.ytfs-watch-page ytd-watch-flexy {
   --ytd-watch-flexy-masthead-height: 0px !important;
   --ytd-watch-flexy-chat-max-height: 100vh !important;
   --ytd-watch-flexy-panel-max-height: 100vh !important;
@@ -73,12 +63,7 @@
 :root.ytfs-watch-page ytd-watch-flexy #player-container-outer,
 :root.ytfs-watch-page ytd-watch-flexy #player-full-bleed-container,
 :root.ytfs-watch-page ytd-watch-flexy #player-container,
-:root.ytfs-watch-page ytd-watch-flexy #full-bleed-container,
-:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #player-theater-container,
-:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #player-container-outer,
-:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #player-full-bleed-container,
-:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #player-container,
-:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #full-bleed-container {
+:root.ytfs-watch-page ytd-watch-flexy #full-bleed-container {
   height: var(--ytfs-player-height) !important;
   max-height: var(--ytfs-player-height) !important;
   min-height: var(--ytfs-player-height) !important;
@@ -95,21 +80,12 @@
 :root.ytfs-watch-page ytd-watch-flexy ytd-player #container,
 :root.ytfs-watch-page ytd-watch-flexy #movie_player,
 :root.ytfs-watch-page ytd-watch-flexy .html5-video-player,
-:root.ytfs-watch-page ytd-watch-flexy .html5-video-container,
-:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #player-container,
-:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #player-container-inner,
-:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #player,
-:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy ytd-player,
-:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy ytd-player #container,
-:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #movie_player,
-:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy .html5-video-player,
-:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy .html5-video-container {
+:root.ytfs-watch-page ytd-watch-flexy .html5-video-container {
   height: 100% !important;
   max-height: var(--ytfs-player-height) !important;
 }
 
-:root.ytfs-watch-page ytd-watch-flexy video.video-stream.html5-main-video,
-:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy video.video-stream.html5-main-video {
+:root.ytfs-watch-page ytd-watch-flexy video.video-stream.html5-main-video {
   height: 100% !important;
   left: 0 !important;
   max-height: var(--ytfs-player-height) !important;
@@ -121,9 +97,6 @@
 
 :root.ytfs-watch-page ytd-watch-flexy #columns,
 :root.ytfs-watch-page ytd-watch-flexy #primary,
-:root.ytfs-watch-page ytd-watch-flexy #primary-inner,
-:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #columns,
-:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #primary,
-:root:has(ytd-watch-flexy[video-id]) ytd-watch-flexy #primary-inner {
+:root.ytfs-watch-page ytd-watch-flexy #primary-inner {
   padding-top: 0 !important;
 }

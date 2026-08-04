@@ -213,6 +213,7 @@ class YouTubeFullSizeController {
     this.activeVideoId = "";
     this.autoScrolledVideoId = "";
     this.stopAutoAligning();
+    this.stopPostAutoAlignGuard();
     this.snapCooldownUntil = 0;
     this.detachVideoElement();
     this.clearPlayerHeight();
@@ -487,6 +488,15 @@ class YouTubeFullSizeController {
   startPostAutoAlignGuard() {
     this.postAutoAlignGuardActive = true;
     this.schedulePostAutoAlignCheck();
+  }
+
+  /**
+   * Stops the post-alignment correction guard.
+   *
+   * @returns {void}
+   */
+  stopPostAutoAlignGuard() {
+    this.postAutoAlignGuardActive = false;
   }
 
   /**
