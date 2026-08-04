@@ -1,5 +1,6 @@
 import EventEmitter from "events";
 import fs from "fs/promises";
+import sharp from "sharp";
 
 export function hooks(options, emitter = new EventEmitter()) {
 	Object.entries(options).forEach(([key, value]) => {
@@ -48,4 +49,30 @@ export async function getDependencies() {
 	});
 
 	return Array.from(deps);
+}
+
+export function rasterizeIcons(options) {
+	const {
+		source,
+		sizes,
+		outputPattern
+	} = options;
+
+	return {
+		name: "rasterize-icons",
+		setup(build) {
+			build.onEnd(async () => {
+				console.time("Icon rasterization completed in");
+
+				await Promise.all(sizes.map(async (size) => {
+					await sharp(source)
+						.resize(size, size)
+						.png()
+						.toFile(outputPattern(size));
+				}));
+
+				console.timeEnd("Icon rasterization completed in");
+			});
+		}
+	};
 }

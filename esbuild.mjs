@@ -2,12 +2,14 @@ import * as esbuild from "esbuild";
 import { nodeModulesPolyfillPlugin } from "esbuild-plugins-node-modules-polyfill";
 import copyStaticFiles from "esbuild-copy-static-files";
 import { parseArgs } from "util";
-import { hooks } from "./buildUtils.js";
+import { hooks, rasterizeIcons } from "./buildUtils.js";
 import Dotenv from "dotenv-esbuild";
 import { litCssPlugin } from "esbuild-plugin-lit-css";
 
 import ImportGlobPlugin from "esbuild-plugin-import-glob";
 const ImportGlob = ImportGlobPlugin.default;
+const ICON_SOURCE = "src/resources/icons/icon.svg";
+const ICON_SIZES = [16, 32, 48, 128];
 
 const { values } = parseArgs({
 	options: {
@@ -94,6 +96,11 @@ const content = await esbuild.context({
 			dest: "dist/LICENSE",
 			dereference: true,
 			preserveTimestamps: true
+		}),
+		rasterizeIcons({
+			source: ICON_SOURCE,
+			sizes: ICON_SIZES,
+			outputPattern: (size) => `dist/resources/icons/icon-${size}.png`
 		}),
 		new Dotenv(),
 		litCssPlugin()

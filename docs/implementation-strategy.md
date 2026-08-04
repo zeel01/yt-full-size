@@ -33,4 +33,4 @@
 
 ## Build Strategy
 
-The esbuild script bundles content JavaScript and CSS into `dist`, then copies `src/manifest.json`, `src/resources`, `README.md`, and `LICENSE`. `npm run bundle` creates `yt-full-size.zip` from `dist`.
+The esbuild script bundles content JavaScript and CSS into `dist`, copies `src/manifest.json`, `src/resources`, `README.md`, and `LICENSE`, and rasterizes `src/resources/icons/icon.svg` to PNG manifest icons with `sharp`. `npm run bundle` creates `yt-full-size.zip` from `dist`.

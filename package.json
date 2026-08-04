@@ -24,6 +24,7 @@
     "esbuild-plugin-import-glob": "^0.1.1",
     "esbuild-plugin-lit-css": "^4.0.0",
     "esbuild-plugins-node-modules-polyfill": "^1.7.1",
-    "rimraf": "^6.0.1"
+    "rimraf": "^6.0.1",
+    "sharp": "^0.35.3"
   }
 }

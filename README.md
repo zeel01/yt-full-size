@@ -18,6 +18,8 @@ npm run build
 
 Load the unpacked extension from `dist` after running `npm run build`.
 
+The source icon at `src/resources/icons/icon.svg` is rasterized to PNG during the build because Chrome does not support SVG manifest icons.
+
 ## Packaging
 
 ```powershell
