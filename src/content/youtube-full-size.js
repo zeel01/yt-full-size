@@ -3,6 +3,7 @@ const READY_CLASS_NAME = "ytfs-ready";
 const THEATER_ATTRIBUTE_NAME = "data-ytfs-managed-theater";
 const SNAP_TOLERANCE_PX = 4;
 const SNAP_COOLDOWN_MS = 360;
+const PLAYER_HEIGHT_PROPERTY = "--ytfs-player-height";
 const ROUTE_EVENTS = [
   "yt-navigate-start",
   "yt-navigate-finish",
@@ -50,8 +51,11 @@ class YouTubeFullSizeController {
     this.originalReplaceState = windowRef.history.replaceState;
     this.boundScheduleUpdate = () => this.scheduleUpdate();
     this.boundHandleWheel = (event) => this.handleWheel(event);
+    this.boundHandleResize = () => this.updatePlayerHeight();
+    this.boundHandleVideoMetadata = () => this.updatePlayerHeight();
     this.autoScrolledVideoId = "";
     this.snapCooldownUntil = 0;
+    this.videoElement = null;
   }
 
   /**
@@ -64,6 +68,7 @@ class YouTubeFullSizeController {
     this.patchHistory();
     this.bindRouteEvents();
     this.bindScrollEvents();
+    this.bindResizeEvents();
     this.observeDocument();
     this.scheduleUpdate();
   }
@@ -89,6 +94,15 @@ class YouTubeFullSizeController {
       capture: true,
       passive: false
     });
+  }
+
+  /**
+   * Adds listeners for viewport changes that affect player aspect fitting.
+   *
+   * @returns {void}
+   */
+  bindResizeEvents() {
+    this.window.addEventListener("resize", this.boundHandleResize);
   }
 
   /**
@@ -154,12 +168,16 @@ class YouTubeFullSizeController {
 
     if (active) {
       this.applyWatchPageHints();
+      this.syncVideoElement();
+      this.updatePlayerHeight();
       this.scrollToPlayerOnce();
       return;
     }
 
     this.autoScrolledVideoId = "";
     this.snapCooldownUntil = 0;
+    this.detachVideoElement();
+    this.clearPlayerHeight();
     this.removeWatchPageHints();
   }
 
@@ -195,6 +213,111 @@ class YouTubeFullSizeController {
 
     managedWatchFlexy.removeAttribute(THEATER_ATTRIBUTE_NAME);
     managedWatchFlexy.removeAttribute("theater");
+  }
+
+  /**
+   * Tracks the current media element so metadata changes can resize the player.
+   *
+   * @returns {void}
+   */
+  syncVideoElement() {
+    const nextVideoElement = this.document.querySelector("video.video-stream.html5-main-video");
+
+    if (nextVideoElement === this.videoElement) {
+      return;
+    }
+
+    this.detachVideoElement();
+    this.videoElement = nextVideoElement;
+
+    if (this.videoElement == null) {
+      return;
+    }
+
+    this.videoElement.addEventListener("loadedmetadata", this.boundHandleVideoMetadata);
+    this.videoElement.addEventListener("resize", this.boundHandleVideoMetadata);
+  }
+
+  /**
+   * Stops tracking the current media element.
+   *
+   * @returns {void}
+   */
+  detachVideoElement() {
+    if (this.videoElement == null) {
+      return;
+    }
+
+    this.videoElement.removeEventListener("loadedmetadata", this.boundHandleVideoMetadata);
+    this.videoElement.removeEventListener("resize", this.boundHandleVideoMetadata);
+    this.videoElement = null;
+  }
+
+  /**
+   * Updates the CSS player height from the media aspect ratio and viewport.
+   *
+   * @returns {void}
+   */
+  updatePlayerHeight() {
+    if (!this.root.classList.contains(WATCH_CLASS_NAME)) {
+      return;
+    }
+
+    this.syncVideoElement();
+
+    const aspectRatio = this.getVideoAspectRatio();
+
+    if (aspectRatio == null) {
+      this.clearPlayerHeight();
+      return;
+    }
+
+    const playerContainer = this.getPlayerSnapTarget();
+    const playerWidth = this.getElementWidth(playerContainer) ?? this.window.innerWidth;
+    const height = Math.min(this.window.innerHeight, playerWidth / aspectRatio);
+    this.root.style.setProperty(PLAYER_HEIGHT_PROPERTY, `${height}px`);
+  }
+
+  /**
+   * Removes extension-owned player height state.
+   *
+   * @returns {void}
+   */
+  clearPlayerHeight() {
+    this.root.style.removeProperty(PLAYER_HEIGHT_PROPERTY);
+  }
+
+  /**
+   * Gets the rendered media aspect ratio from intrinsic video metadata.
+   *
+   * @returns {number|null} The media width divided by height, if known.
+   */
+  getVideoAspectRatio() {
+    if (this.videoElement == null || this.videoElement.videoWidth <= 0 || this.videoElement.videoHeight <= 0) {
+      return null;
+    }
+
+    return this.videoElement.videoWidth / this.videoElement.videoHeight;
+  }
+
+  /**
+   * Gets a layout width for an element.
+   *
+   * @param {Element|null} element The element to measure.
+   * @returns {number|null} The element width when available.
+   */
+  getElementWidth(element) {
+    if (element == null) {
+      return null;
+    }
+
+    const width = element.getBoundingClientRect().width;
+
+    if (width <= 0) {
+      return null;
+    }
+
+    return width;
   }
 
   /**
