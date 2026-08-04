@@ -56,7 +56,7 @@ When active:
 - The player-height CSS variable falls back to `100vh` until previous or current video metadata is available.
 - During automatic alignment only, the masthead is temporarily moved out of document flow so the player can align to the viewport top without being pushed down for a frame.
 - The primary video element and YouTube player internals inherit full container height.
-- The primary video element resets YouTube's inline `top`/`left` offsets so `object-fit: contain` centers the media inside the viewport-height player.
+- The primary video element resets YouTube's inline `top`/`left` offsets so `object-fit: contain` centers the media inside the sized player.
 
 The CSS intentionally uses several selector variants for player containers because YouTube changes structure between normal, theater, watch-flexy, and full-bleed layouts.
 
