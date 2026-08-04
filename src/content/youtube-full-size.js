@@ -186,16 +186,20 @@ class YouTubeFullSizeController {
    */
   scrollToPlayerOnce() {
     const videoId = new URL(this.window.location.href).searchParams.get("v");
-    const watchFlexy = this.document.querySelector("ytd-watch-flexy");
+    const playerContainer = this.document.querySelector([
+      "ytd-watch-flexy #full-bleed-container",
+      "ytd-watch-flexy #player-full-bleed-container",
+      "ytd-watch-flexy #player-container"
+    ].join(", "));
 
-    if (videoId == null || videoId === "" || watchFlexy == null || this.autoScrolledVideoId === videoId) {
+    if (videoId == null || videoId === "" || playerContainer == null || this.autoScrolledVideoId === videoId) {
       return;
     }
 
     this.autoScrolledVideoId = videoId;
 
     nextFrame(() => {
-      watchFlexy.scrollIntoView({
+      playerContainer.scrollIntoView({
         block: "start",
         behavior: "instant"
       });

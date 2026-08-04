@@ -6,7 +6,7 @@
 :root:has(ytd-watch-flexy[video-id]),
 :root.ytfs-watch-page body {
   scroll-padding-top: 0 !important;
-  scroll-snap-type: y mandatory !important;
+  scroll-snap-type: y proximity !important;
 }
 
 :root.ytfs-watch-page ytd-masthead,
@@ -14,8 +14,16 @@
   background: var(--yt-spec-base-background, #0f0f0f) !important;
   opacity: 1 !important;
   position: static !important;
+  z-index: auto !important;
+}
+
+:root.ytfs-watch-page ytd-app #masthead-container,
+:root:has(ytd-watch-flexy[video-id]) ytd-app #masthead-container {
+  position: static !important;
+  top: auto !important;
+  transform: none !important;
   scroll-snap-align: start !important;
-  scroll-snap-stop: always !important;
+  scroll-snap-stop: normal !important;
   z-index: auto !important;
 }
 
@@ -45,8 +53,8 @@
   --ytd-watch-flexy-masthead-height: 0px !important;
   --ytd-watch-flexy-chat-max-height: 100vh !important;
   --ytd-watch-flexy-panel-max-height: 100vh !important;
-  scroll-snap-align: start !important;
-  scroll-snap-stop: always !important;
+  scroll-snap-align: none !important;
+  scroll-snap-stop: normal !important;
 }
 
 :root.ytfs-watch-page ytd-watch-flexy #player-theater-container,
@@ -64,6 +72,8 @@
   min-height: 100vh !important;
   margin-top: 0 !important;
   padding-top: 0 !important;
+  scroll-snap-align: start !important;
+  scroll-snap-stop: normal !important;
 }
 
 :root.ytfs-watch-page ytd-watch-flexy #player-container,

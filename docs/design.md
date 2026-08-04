@@ -34,7 +34,7 @@ When active:
 
 - The masthead remains visible in normal document flow when the page is at the top.
 - The masthead is one scroll-snap target.
-- The watch layout itself is a snap target, so the first downward scroll aligns the player with the viewport top.
+- The 100vh player container is a proximity snap target, so near-top scrolling can align the player without trapping normal scrolling into comments.
 - The controller automatically scrolls to the player snap target once when entering a video page.
 - The player containers are forced to `height: 100vh`.
 - The player is placed at the top of the page, under the hidden masthead layer.
