@@ -1,3 +1,7 @@
+### Generative AI Notice
+
+This is a project created for personal use. This repository contains code that was generated completely or largely by an AI model. The code may not have been tested or reviewed by a human, and may contain errors or security vulnerabilities. Use at your own risk.
+
 # YT Full Size
 
 A small Chrome extension that makes YouTube watch-page video players fill the browser viewport without using fullscreen.
