@@ -1,5 +1,4 @@
 :root.ytfs-ready {
-  --ytfs-masthead-hidden-opacity: 0;
   --ytfs-masthead-hidden-transform: none;
   --ytfs-masthead-reveal-delay: 240ms;
   --ytfs-masthead-transition: 140ms ease;
@@ -13,15 +12,29 @@
 
 :root.ytfs-watch-page ytd-masthead,
 :root:has(ytd-watch-flexy[video-id]) ytd-masthead {
-  opacity: var(--ytfs-masthead-hidden-opacity) !important;
+  background: transparent !important;
+  opacity: 1 !important;
   position: fixed !important;
   top: 0 !important;
   transform: var(--ytfs-masthead-hidden-transform) !important;
-  transition:
-    transform var(--ytfs-masthead-transition),
-    opacity var(--ytfs-masthead-transition) !important;
+  transition: transform var(--ytfs-masthead-transition) !important;
   transition-delay: 0ms !important;
   z-index: 2147483647 !important;
+}
+
+:root.ytfs-watch-page ytd-masthead #background,
+:root:has(ytd-watch-flexy[video-id]) ytd-masthead #background {
+  background: var(--yt-spec-base-background, #0f0f0f) !important;
+  opacity: 0 !important;
+  transition: opacity 0ms linear !important;
+  transition-delay: 0ms !important;
+}
+
+:root.ytfs-watch-page ytd-masthead #container,
+:root:has(ytd-watch-flexy[video-id]) ytd-masthead #container {
+  opacity: 0 !important;
+  transition: opacity var(--ytfs-masthead-transition) !important;
+  transition-delay: 0ms !important;
 }
 
 :root.ytfs-watch-page ytd-masthead:hover,
@@ -32,6 +45,26 @@
 :root:has(ytd-watch-flexy[video-id]) ytd-masthead:focus-within {
   opacity: 1 !important;
   transform: translateY(0) !important;
+  transition-delay: var(--ytfs-masthead-reveal-delay) !important;
+}
+
+:root.ytfs-watch-page ytd-masthead:hover #background,
+:root.ytfs-watch-page ytd-masthead:focus #background,
+:root.ytfs-watch-page ytd-masthead:focus-within #background,
+:root:has(ytd-watch-flexy[video-id]) ytd-masthead:hover #background,
+:root:has(ytd-watch-flexy[video-id]) ytd-masthead:focus #background,
+:root:has(ytd-watch-flexy[video-id]) ytd-masthead:focus-within #background {
+  opacity: 1 !important;
+  transition-delay: var(--ytfs-masthead-reveal-delay) !important;
+}
+
+:root.ytfs-watch-page ytd-masthead:hover #container,
+:root.ytfs-watch-page ytd-masthead:focus #container,
+:root.ytfs-watch-page ytd-masthead:focus-within #container,
+:root:has(ytd-watch-flexy[video-id]) ytd-masthead:hover #container,
+:root:has(ytd-watch-flexy[video-id]) ytd-masthead:focus #container,
+:root:has(ytd-watch-flexy[video-id]) ytd-masthead:focus-within #container {
+  opacity: 1 !important;
   transition-delay: var(--ytfs-masthead-reveal-delay) !important;
 }
 

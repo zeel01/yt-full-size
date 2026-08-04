@@ -32,8 +32,9 @@ The controller listens for YouTube navigation events and also patches `history.p
 
 When active:
 
-- The masthead is fixed, fully transparent while hidden, and fully opaque when revealed.
-- The masthead reveal target remains the full masthead height.
+- The masthead is fixed and remains present as a full-height hover target.
+- The masthead content is transparent while hidden and fades in when revealed.
+- YouTube's native masthead background layer is forced opaque when revealed, avoiding the native `opacity: 0.6` watch-page background.
 - The masthead reveal is delayed briefly so incidental pointer movement across the top edge does not flash the bar.
 - The player containers are forced to `height: 100vh`.
 - The player is placed at the top of the page, under the hidden masthead layer.
@@ -42,7 +43,7 @@ When active:
 
 The CSS intentionally uses several selector variants for player containers because YouTube changes structure between normal, theater, watch-flexy, and full-bleed layouts.
 
-The default masthead behavior is fade-in/fade-out. To experiment with slide-in behavior, change `--ytfs-masthead-hidden-transform` in `youtube-full-size.css`; note that sliding the element offscreen also shrinks the natural hover target.
+The default masthead behavior is delayed fade-in/fade-out without sliding. To experiment with slide-in behavior, change `--ytfs-masthead-hidden-transform` in `youtube-full-size.css`; note that sliding the element offscreen also shrinks the natural hover target.
 
 ## Non-Goals
 
