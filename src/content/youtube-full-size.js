@@ -288,15 +288,16 @@ class YouTubeFullSizeController {
   }
 
   /**
-   * Scrolls an element to the viewport top without smooth animation.
+   * Scrolls an element to the viewport top.
    *
    * @param {Element} element The element to align to the viewport top.
+   * @param {ScrollBehavior} behavior The browser scroll behavior to use.
    * @returns {void}
    */
-  scrollElementToTop(element) {
+  scrollElementToTop(element, behavior = "instant") {
     element.scrollIntoView({
       block: "start",
-      behavior: "instant"
+      behavior
     });
   }
 
@@ -307,7 +308,7 @@ class YouTubeFullSizeController {
    * @returns {void}
    */
   snapToPlayer(playerContainer) {
-    this.scrollElementToTop(playerContainer);
+    this.scrollElementToTop(playerContainer, "smooth");
     this.snapCooldownUntil = this.window.performance.now() + SNAP_COOLDOWN_MS;
   }
 }
