@@ -9,9 +9,10 @@ A small Chrome extension that makes YouTube watch-page video players fill the br
 ## Behavior
 
 - Applies only on YouTube video watch pages.
-- Hides YouTube's masthead until hover or focus.
-- Moves the watch-page player to the top of the viewport.
-- Sets the player height to `100vh`.
+- Keeps YouTube's masthead in normal page flow.
+- Automatically scrolls watch pages down to align the player with the top of the viewport.
+- Sizes the player from the video's intrinsic aspect ratio, capped at the viewport height.
+- Keeps a `100vh` player-height fallback until video metadata is available.
 - Leaves YouTube home, search, shorts, channel, and playlist pages alone.
 
 ## Development

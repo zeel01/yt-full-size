@@ -12,7 +12,7 @@
 
 1. Reproduce the issue on a YouTube watch page and a non-watch page.
 2. Determine whether the failure is route detection or CSS targeting.
-3. If route detection is wrong, adjust `isWatchPageUrl` or the CSS `:has(ytd-watch-flexy[video-id])` fast-path selector.
+3. If route detection is wrong, adjust `isWatchPageUrl` or the controller state transitions that toggle `ytfs-watch-page`.
 4. If layout is wrong, inspect the current YouTube player container hierarchy from `#movie_player` upward and update the narrowest matching selector in `youtube-full-size.css`.
 5. Run `npm run build`.
 6. Test the unpacked extension in Chrome.
@@ -20,7 +20,7 @@
 ## Testing Checklist
 
 - Watch page: player begins at the top of the viewport.
-- Watch page: player height tracks the browser window height.
+- Watch page: player height follows the video aspect ratio and does not exceed the viewport height.
 - Watch page: masthead remains visible.
 - Watch page: initial navigation automatically scrolls to the player once.
 - Watch page: scrolling up from below catches at the player before exposing the masthead.

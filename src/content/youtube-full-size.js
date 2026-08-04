@@ -1,5 +1,4 @@
 const WATCH_CLASS_NAME = "ytfs-watch-page";
-const READY_CLASS_NAME = "ytfs-ready";
 const AUTO_ALIGNING_CLASS_NAME = "ytfs-auto-aligning";
 const THEATER_ATTRIBUTE_NAME = "data-ytfs-managed-theater";
 const SNAP_TOLERANCE_PX = 4;
@@ -53,7 +52,6 @@ class YouTubeFullSizeController {
     this.observer = new MutationObserver(() => this.handleDocumentMutation());
     this.originalPushState = windowRef.history.pushState;
     this.originalReplaceState = windowRef.history.replaceState;
-    this.boundScheduleUpdate = () => this.scheduleUpdate();
     this.boundHandleRouteEvent = (event) => this.handleRouteEvent(event);
     this.boundHandleWheel = (event) => this.handleWheel(event);
     this.boundHandleScroll = () => this.handleScroll();
@@ -72,7 +70,6 @@ class YouTubeFullSizeController {
    * @returns {void}
    */
   start() {
-    this.root.classList.add(READY_CLASS_NAME);
     this.patchHistory();
     this.bindRouteEvents();
     this.bindScrollEvents();

@@ -1,5 +1,4 @@
 import EventEmitter from "events";
-import fs from "fs/promises";
 import sharp from "sharp";
 
 export function hooks(options, emitter = new EventEmitter()) {
@@ -36,19 +35,6 @@ export function hooks(options, emitter = new EventEmitter()) {
 			});
 		}
 	};
-}
-
-export async function getDependencies() {
-	const deps = new Set();
-	const packageLock = JSON.parse(await fs.readFile("package-lock.json"));
-	const packages = Object.values(packageLock.packages);
-
-	Object.values(packages).forEach(pkg => {
-		if (!pkg.dependencies) return;
-		Object.keys(pkg.dependencies).forEach(dependency => deps.add(dependency));
-	});
-
-	return Array.from(deps);
 }
 
 export function rasterizeIcons(options) {
